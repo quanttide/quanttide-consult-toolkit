@@ -38,7 +38,7 @@ jobs:
             *) echo "expected a go/vX.Y.Z tag, got $RELEASE_TAG" >&2; exit 1 ;;
           esac
 
-          VERSION="${RELEASE_TAG#go/}"
+          VERSION="${RELEASE_TAG#go/v}"
           grep -Fq "## [v$VERSION]" CHANGELOG.md || grep -Fq "## [$VERSION]" CHANGELOG.md
 
       - run: go build ./...
