@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- TypeScript 包发布 `0.1.0-alpha.4`（npm）：`Solution` 增加 `id`（UUID）。五语言模型与校验同步。
+- 五语言清单与契约向量同步对齐 `0.1.0-alpha.4`；本次只发布 TypeScript。
 - TypeScript 包发布 `0.1.0-alpha.3`（npm）：`Solution` 增加校验与验收标准提取；五语言模型实现已齐。
 - 五语言清单与契约向量同步对齐 `0.1.0-alpha.3`；本次只发布 TypeScript。
 - 五语言补齐 `Solution` 模型：字段、校验与验收标准提取（TypeScript 之前已有，Python / Rust / Dart / Go 新增）。

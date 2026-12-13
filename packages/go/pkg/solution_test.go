@@ -6,8 +6,11 @@ import (
 	quanttide_consult "github.com/quanttide/quanttide-consult-toolkit/packages/go/pkg"
 )
 
+const id = "6f1c2a9e-3b4d-4c8a-9e2f-7a5b1d3c6e8f"
+
 func TestSolutionValidate(t *testing.T) {
 	full := quanttide_consult.Solution{
+		ID:          id,
 		Name:        "devops-engineering-lifecycle-delivery",
 		Parent:      "devops-engineering",
 		Title:       "工程生命周期交付",
@@ -19,13 +22,13 @@ func TestSolutionValidate(t *testing.T) {
 	}
 
 	cases := map[string]quanttide_consult.Solution{
-		"name is required":  {Title: "标题", Content: "正文"},
-		"title is required": {Name: "缺标题", Content: "正文"},
-		"content is required": {
-			Name:  "缺正文",
-			Title: "标题",
-		},
+		"id is required":      {Name: "方案", Title: "标题", Content: "正文"},
+		"id must be a UUID":   {ID: "not-a-uuid", Name: "方案", Title: "标题", Content: "正文"},
+		"name is required":    {ID: id, Title: "标题", Content: "正文"},
+		"title is required":   {ID: id, Name: "缺标题", Content: "正文"},
+		"content is required": {ID: id, Name: "缺正文", Title: "标题"},
 		`name must start with parent + "-"`: {
+			ID:      id,
 			Name:    "lifecycle-delivery",
 			Parent:  "devops-engineering",
 			Title:   "标题",
@@ -41,6 +44,7 @@ func TestSolutionValidate(t *testing.T) {
 
 func TestSolutionTopLevelWithoutParent(t *testing.T) {
 	solution := quanttide_consult.Solution{
+		ID:      id,
 		Name:    "devops-engineering",
 		Title:   "工程交付",
 		Content: "## 方案\n",
@@ -52,7 +56,7 @@ func TestSolutionTopLevelWithoutParent(t *testing.T) {
 
 func TestSolutionCriteria(t *testing.T) {
 	content := "## 验收\n\n- [ ] 读得到有权限的仓库。\n- [x] 改动落在本人分支。\n  - [ ] 换人能跑通。\n- 普通列表项不算标准。\n"
-	solution := quanttide_consult.Solution{Name: "lifecycle-delivery", Title: "标题", Content: content}
+	solution := quanttide_consult.Solution{ID: id, Name: "lifecycle-delivery", Title: "标题", Content: content}
 
 	got := solution.Criteria()
 	want := []string{"读得到有权限的仓库。", "改动落在本人分支。", "换人能跑通。"}

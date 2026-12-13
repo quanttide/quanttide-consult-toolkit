@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.1.0-alpha.4] - 2026-12-13
+
+- `Solution` 增加 `id`（UUID，必填）；校验同时检查 `id` 格式与子方案命名前缀。
+
 ## [0.1.0-alpha.3] - 2026-12-13
 
 - `Solution` 增加 `isSolution` 校验与 `criteriaOf` 验收标准提取；子方案名必须带 `{parent}-` 前缀。

@@ -16,6 +16,7 @@ import 'package:quanttide_consult/quanttide_consult.dart';
 
 void main() {
   final solution = Solution(
+    id: '6f1c2a9e-3b4d-4c8a-9e2f-7a5b1d3c6e8f',
     name: 'devops-engineering-lifecycle-delivery',
     parent: 'devops-engineering',
     title: '工程生命周期交付',
@@ -29,7 +30,7 @@ void main() {
 }
 ```
 
-`validate()` 检查 `name`、`title`、`content` 非空，且子方案名以 `{parent}-` 开头；`criteria` / `criteriaOf` 从正文任务列表提取验收标准。
+`validate()` 检查 `id` 为 UUID，`name`、`title`、`content` 非空，且子方案名以 `{parent}-` 开头；`criteria` / `criteriaOf` 从正文任务列表提取验收标准。
 
 ## 开发
 

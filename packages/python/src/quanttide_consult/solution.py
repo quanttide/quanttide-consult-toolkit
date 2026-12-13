@@ -1,8 +1,8 @@
 """方案模型（Solution）——咨询管理领域的一等对象。
 
-一个文件夹是一份方案，文件夹里的条目是它的子方案。``name`` 是本方案的唯一标识：
-顶层用目录名，子方案用 ``{parent}-{child}``；``parent`` 指回父方案。正文是 Markdown，
-按 需求 → 意图 → 方案 → 验收 四段组织。
+一个文件夹是一份方案，文件夹里的条目是它的子方案。``id`` 是全局唯一标识（UUID），
+``name`` 是方案名：顶层用目录名，子方案用 ``{parent}-{child}``；``parent`` 指回父方案。
+正文是 Markdown，按 需求 → 意图 → 方案 → 验收 四段组织。
 """
 
 from __future__ import annotations
@@ -13,12 +13,17 @@ from dataclasses import dataclass
 
 # 正文里的任务列表条目：一条一个验收标准，判定记录按原文落 key
 _TASK_ITEM = re.compile(r"^\s*[-*+]\s+\[[ xX]\]\s+(.+?)[ \t]*$")
+_UUID = re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.IGNORECASE
+)
 
 
 @dataclass(frozen=True)
 class Solution:
     """一个咨询解决方案：标识、父方案、标题、一句话描述与 Markdown 正文。"""
 
+    #: 全局唯一标识，UUID。
+    id: str
     #: 本方案唯一标识：顶层用目录名，子方案用 ``{parent}-{child}``。
     name: str
     #: 方案标题。
@@ -35,6 +40,7 @@ class Solution:
         """从 JSON 对象解析。"""
         parent = row.get("parent")
         return cls(
+            id=str(row.get("id") or ""),
             name=str(row.get("name") or ""),
             title=str(row.get("title") or ""),
             description=str(row.get("description") or ""),
@@ -52,7 +58,11 @@ class Solution:
         return True
 
     def validate(self) -> None:
-        """必填字段缺一个、或子方案名前缀不对就抛 ``ValueError``。"""
+        """必填字段缺一个、id 不是 UUID、或子方案名前缀不对就抛 ``ValueError``。"""
+        if not self.id:
+            raise ValueError("id is required")
+        if not _UUID.match(self.id):
+            raise ValueError("id must be a UUID")
         if not self.name:
             raise ValueError("name is required")
         if not self.title:

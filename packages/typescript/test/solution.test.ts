@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { criteriaOf, isSolution, type Solution } from "../src/index.js";
 
+const ID = "6f1c2a9e-3b4d-4c8a-9e2f-7a5b1d3c6e8f";
+
 describe("Solution 模型", () => {
-  it("子方案带 parent，按 name / parent / title / description / content 构造", () => {
+  it("子方案带 parent，按 id / name / parent / title / description / content 构造", () => {
     const solution = {
+      id: ID,
       name: "devops-engineering-lifecycle-delivery",
       parent: "devops-engineering",
       title: "工程生命周期交付",
@@ -12,6 +15,7 @@ describe("Solution 模型", () => {
       content: "1. 收集\n2. 整理",
     } satisfies Solution;
 
+    expect(solution.id).toBe(ID);
     expect(solution.name).toBe("devops-engineering-lifecycle-delivery");
     expect(solution.parent).toBe("devops-engineering");
     expect(isSolution(solution)).toBe(true);
@@ -19,6 +23,7 @@ describe("Solution 模型", () => {
 
   it("顶层方案可以不带 parent", () => {
     const solution: Solution = {
+      id: ID,
       name: "devops-engineering",
       title: "工程交付",
       description: "从规划到监控的工程全流程规范。",
@@ -29,17 +34,19 @@ describe("Solution 模型", () => {
     expect(isSolution(solution)).toBe(true);
   });
 
-  it("必填字段缺一个或前缀不对就不算方案", () => {
-    expect(isSolution({ name: "", title: "标题", description: "", content: "正文" })).toBe(false);
-    expect(isSolution({ name: "缺标题", title: "", description: "", content: "正文" })).toBe(false);
-    expect(isSolution({ name: "缺正文", title: "标题", description: "", content: "" })).toBe(false);
+  it("必填字段缺一个、id 不是 UUID 或前缀不对就不算方案", () => {
+    const base = { id: ID, name: "方案", title: "标题", description: "", content: "正文" };
+
+    expect(isSolution({ ...base, id: "" })).toBe(false);
+    expect(isSolution({ ...base, id: "not-a-uuid" })).toBe(false);
+    expect(isSolution({ ...base, name: "" })).toBe(false);
+    expect(isSolution({ ...base, title: "" })).toBe(false);
+    expect(isSolution({ ...base, content: "" })).toBe(false);
     expect(
       isSolution({
+        ...base,
         name: "lifecycle-delivery",
         parent: "devops-engineering",
-        title: "标题",
-        description: "",
-        content: "正文",
       }),
     ).toBe(false);
     expect(isSolution(null)).toBe(false);

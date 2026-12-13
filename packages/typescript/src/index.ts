@@ -8,6 +8,6 @@
 export const DOMAIN = "consulting-management";
 
 /** 包版本（与 package.json 保持一致）。 */
-export const VERSION = "0.1.0-alpha.3";
+export const VERSION = "0.1.0-alpha.4";
 
 export { criteriaOf, isSolution, type Solution } from "./solution.js";

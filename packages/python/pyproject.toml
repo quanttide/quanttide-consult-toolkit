@@ -1,6 +1,6 @@
 [project]
 name = "quanttide-consult"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 description = "咨询管理工具箱（Python 包）：咨询管理领域的共享能力"
 readme = "README.md"
 authors = [

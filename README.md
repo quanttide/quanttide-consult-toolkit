@@ -24,13 +24,14 @@
 
 | 字段 | 说明 |
 |:--|:--|
+| `id` | 全局唯一标识，UUID |
 | `name` | 方案唯一标识；顶层用目录名，子方案用 `{parent}-{child}` |
 | `parent` | 父方案；顶层方案为空 |
 | `title` | 方案标题 |
 | `description` | 一句话摘要 |
 | `content` | Markdown 正文，按需求、意图、方案、验收四段组织 |
 
-各语言包提供同一套校验：`name`、`title`、`content` 必填，子方案名带 `{parent}-` 前缀；验收标准从正文任务列表提取。
+各语言包提供同一套校验：`id` 为 UUID，`name`、`title`、`content` 必填，子方案名带 `{parent}-` 前缀；验收标准从正文任务列表提取。
 
 ## 项目结构
 

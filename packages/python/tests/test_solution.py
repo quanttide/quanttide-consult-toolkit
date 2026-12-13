@@ -2,9 +2,12 @@ import pytest
 
 from quanttide_consult import Solution, criteria_of
 
+ID = "6f1c2a9e-3b4d-4c8a-9e2f-7a5b1d3c6e8f"
+
 
 def test_child_solution_carries_parent():
     solution = Solution(
+        id=ID,
         name="devops-engineering-lifecycle-delivery",
         parent="devops-engineering",
         title="工程生命周期交付",
@@ -18,6 +21,7 @@ def test_child_solution_carries_parent():
 
 def test_top_level_solution_has_no_parent():
     solution = Solution(
+        id=ID,
         name="devops-engineering",
         title="工程交付",
         description="",
@@ -29,14 +33,19 @@ def test_top_level_solution_has_no_parent():
 
 
 def test_validate_requires_fields_and_prefix():
+    with pytest.raises(ValueError, match="id is required"):
+        Solution(id="", name="方案", title="标题", description="", content="正文").validate()
+    with pytest.raises(ValueError, match="id must be a UUID"):
+        Solution(id="not-a-uuid", name="方案", title="标题", description="", content="正文").validate()
     with pytest.raises(ValueError, match="name is required"):
-        Solution(name="", title="标题", description="", content="正文").validate()
+        Solution(id=ID, name="", title="标题", description="", content="正文").validate()
     with pytest.raises(ValueError, match="title is required"):
-        Solution(name="缺标题", title="", description="", content="正文").validate()
+        Solution(id=ID, name="缺标题", title="", description="", content="正文").validate()
     with pytest.raises(ValueError, match="content is required"):
-        Solution(name="缺正文", title="标题", description="", content="").validate()
+        Solution(id=ID, name="缺正文", title="标题", description="", content="").validate()
     with pytest.raises(ValueError, match="name must start with parent"):
         Solution(
+            id=ID,
             name="lifecycle-delivery",
             parent="devops-engineering",
             title="标题",

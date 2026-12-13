@@ -16,6 +16,7 @@ import { DOMAIN, VERSION, criteriaOf, isSolution, type Solution } from "quanttid
 console.log(`${DOMAIN} v${VERSION}`);
 
 const solution: Solution = {
+  id: "6f1c2a9e-3b4d-4c8a-9e2f-7a5b1d3c6e8f",
   name: "devops-engineering-lifecycle-delivery",
   parent: "devops-engineering",
   title: "工程生命周期交付",
@@ -33,6 +34,7 @@ criteriaOf(solution.content); // ["换人能只照手册跑通。"]
 
 | 字段 | 类型 | 说明 |
 |:--|:--|:--|
+| `id` | `string` | 全局唯一标识，UUID，必填 |
 | `name` | `string` | 方案唯一标识：顶层用目录名，子方案用 `{parent}-{child}`，如 `devops-engineering-lifecycle-delivery` |
 | `parent` | `string?` | 父方案，如 `devops-engineering`；顶层方案为空 |
 | `title` | `string` | 方案标题 |
@@ -41,7 +43,7 @@ criteriaOf(solution.content); // ["换人能只照手册跑通。"]
 
 ## 校验与验收提取
 
-`isSolution(value)` 检查 `name`、`title`、`content` 非空，且子方案的 `name` 以 `{parent}-` 开头。
+`isSolution(value)` 检查 `id` 是 UUID，`name`、`title`、`content` 非空，且子方案的 `name` 以 `{parent}-` 开头。
 
 `criteriaOf(content)` 从正文的任务列表条目（`- [ ] 原文`）提取验收标准，顺序与正文一致。
 

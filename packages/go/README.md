@@ -14,6 +14,7 @@ go get github.com/quanttide/quanttide-consult-toolkit/packages/go@v0.0.0
 import quanttide_consult "github.com/quanttide/quanttide-consult-toolkit/packages/go/pkg"
 
 solution := quanttide_consult.Solution{
+	ID:          "6f1c2a9e-3b4d-4c8a-9e2f-7a5b1d3c6e8f",
 	Name:        "devops-engineering-lifecycle-delivery",
 	Parent:      "devops-engineering",
 	Title:       "工程生命周期交付",
@@ -27,7 +28,7 @@ if err := solution.Validate(); err != nil {
 solution.Criteria() // ["换人能只照手册跑通。"]
 ```
 
-`Validate` 检查 `name`、`title`、`content` 非空，且子方案名以 `{parent}-` 开头；`Criteria` 从正文任务列表提取验收标准。
+`Validate` 检查 `id` 为 UUID，`name`、`title`、`content` 非空，且子方案名以 `{parent}-` 开头；`Criteria` 从正文任务列表提取验收标准。
 
 ## 开发
 

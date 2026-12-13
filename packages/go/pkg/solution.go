@@ -8,10 +8,12 @@ import (
 
 // Solution 方案模型：一个可独立交付的咨询方法单元。
 //
-// 一个文件夹是一份方案，文件夹里的条目是它的子方案。Name 是方案的唯一标识：
-// 顶层用目录名，子方案用 {parent}-{child}；Parent 指回父方案。Content 是 Markdown，
-// 按需求、意图、方案、验收四段组织。
+// 一个文件夹是一份方案，文件夹里的条目是它的子方案。ID 是全局唯一标识（UUID），
+// Name 是方案名：顶层用目录名，子方案用 {parent}-{child}；Parent 指回父方案。
+// Content 是 Markdown，按需求、意图、方案、验收四段组织。
 type Solution struct {
+	// ID 全局唯一标识，UUID。
+	ID string `json:"id"`
 	// Name 本方案唯一标识：顶层用目录名，子方案用 {parent}-{child}。
 	Name string `json:"name"`
 	// Parent 父方案；顶层方案为空。
@@ -27,8 +29,17 @@ type Solution struct {
 // taskItem 匹配正文里的任务列表条目：一条一个验收标准，判定记录按原文落 key。
 var taskItem = regexp.MustCompile(`^\s*[-*+]\s+\[[ xX]\]\s+(.+?)[ \t]*$`)
 
-// Validate 检查必填字段与子方案命名前缀。
+// uuidPattern 匹配 UUID 形状：8-4-4-4-12 位十六进制。
+var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+
+// Validate 检查必填字段、id 格式与子方案命名前缀。
 func (s Solution) Validate() error {
+	if s.ID == "" {
+		return fmt.Errorf("id is required")
+	}
+	if !uuidPattern.MatchString(s.ID) {
+		return fmt.Errorf("id must be a UUID")
+	}
 	if s.Name == "" {
 		return fmt.Errorf("name is required")
 	}
