@@ -16,7 +16,7 @@ import { DOMAIN, VERSION, type Solution } from "quanttide-consult";
 console.log(`${DOMAIN} v${VERSION}`);
 
 const solution: Solution = {
-  name: "lifecycle-delivery",
+  name: "devops-engineering-lifecycle-delivery",
   parent: "devops-engineering",
   title: "工程生命周期交付",
   description: "把一个工程从规划到监控按阶段逐项交付。",
@@ -30,7 +30,7 @@ const solution: Solution = {
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `name` | `string` | 方案唯一标识，如 `lifecycle-delivery` |
+| `name` | `string` | 方案唯一标识：顶层用目录名，子方案用 `{parent}-{child}`，如 `devops-engineering-lifecycle-delivery` |
 | `parent` | `string?` | 父方案，如 `devops-engineering`；顶层方案为空 |
 | `title` | `string` | 方案标题 |
 | `description` | `string` | 一句话摘要 |
