@@ -16,9 +16,10 @@ import { DOMAIN, VERSION, type Solution } from "quanttide-consult";
 console.log(`${DOMAIN} v${VERSION}`);
 
 const solution: Solution = {
-  name: "software-engineering",
-  title: "软件工程",
-  description: "追求可控的技术债务。",
+  name: "lifecycle-delivery",
+  parent: "devops-engineering",
+  title: "工程生命周期交付",
+  description: "把一个工程从规划到监控按阶段逐项交付。",
   content: "1. 收集\n2. 整理",
 };
 ```
@@ -29,7 +30,8 @@ const solution: Solution = {
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `name` | `string` | 方向键，同一方向的方案共用一个值 |
+| `name` | `string` | 方案唯一标识，如 `lifecycle-delivery` |
+| `parent` | `string?` | 父方案，如 `devops-engineering`；顶层方案为空 |
 | `title` | `string` | 方案标题 |
 | `description` | `string` | 一句话摘要 |
 | `content` | `string` | 正文，Markdown |

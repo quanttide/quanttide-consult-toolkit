@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- TypeScript 包发布 `0.1.0-alpha.2`（npm）：`Solution` 增加可选 `parent`，`name` 收窄为方案唯一标识。
+- 五语言清单与契约向量同步对齐 `0.1.0-alpha.2`；本次只发布 TypeScript。
 - TypeScript 包发布 `0.1.0-alpha.1`（npm）：新增 `Solution` 模型。
 - 五语言清单与契约向量同步对齐 `0.1.0-alpha.1`；本次只发布 TypeScript。
 
