@@ -11,10 +11,28 @@ npm install quanttide-consult
 ## 使用
 
 ```ts
-import { DOMAIN, VERSION } from "quanttide-consult";
+import { DOMAIN, VERSION, type Solution } from "quanttide-consult";
 
 console.log(`${DOMAIN} v${VERSION}`);
+
+const solution: Solution = {
+  name: "software-engineering",
+  title: "软件工程",
+  description: "追求可控的技术债务。",
+  content: "1. 收集\n2. 整理",
+};
 ```
+
+## 模型
+
+`Solution`：清单里的一条方案。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `name` | `string` | 方向键，同一方向的方案共用一个值 |
+| `title` | `string` | 方案标题 |
+| `description` | `string` | 一句话摘要 |
+| `content` | `string` | 正文，Markdown |
 
 ## 开发
 
