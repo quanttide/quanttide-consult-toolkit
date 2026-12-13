@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- TypeScript 包发布 `0.1.0-alpha.1`（npm）：新增 `Solution` 模型。
+- 五语言清单与契约向量同步对齐 `0.1.0-alpha.1`；本次只发布 TypeScript。
+
 - 重新初始化：前一版只落 Go 与 TypeScript 两侧的方案模型，未按标准库骨架补齐；本版按五语言仓库重建，旧的 `consult.go` / `solutions.json` 向量与两侧测试一并撤掉
 - 初始化标准库仓库：Python、Rust、TypeScript、Dart、Go 五个语言包骨架（领域名与版本常量 + 冒烟测试）。
 - 加入契约：`tests/contract/package.json` 向量 + 五语言契约测试 + `scripts/contract.sh`（清单与向量一致性）。

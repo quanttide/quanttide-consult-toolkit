@@ -16,7 +16,7 @@
 
 新增语言包时在 `packages/{语言}/` 下独立发布，互不依赖。
 
-**实现状态**：五个包目前都是骨架——只导出领域名（`consulting-management`）与版本常量；领域模型就绪后按子领域补。
+**实现状态**：TypeScript 包已加 `Solution` 模型；其余四包仍是骨架——只导出领域名（`consulting-management`）与版本常量。
 
 ## 项目结构
 
