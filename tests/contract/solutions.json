@@ -1,0 +1,18 @@
+{
+  "directions": [
+    "devops-engineering",
+    "business-development",
+    "human-resources",
+    "product-development",
+    "vibe-working"
+  ],
+  "statuses": ["wip", "draft"],
+  "sample": {
+    "name": "样例方案",
+    "direction": "devops-engineering",
+    "status": "wip",
+    "summary": "一句话说清这份方案解决什么。",
+    "steps": ["第一步", "第二步"],
+    "source": "handbook"
+  }
+}
