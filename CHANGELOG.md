@@ -1,15 +1,8 @@
-# CHANGELOG
-
-所有显著变更都将记录在此文件中。
-
-格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
-
-版本遵循语义化版本规范：0.0.x（探索期）→ 0.x.y（验证期）→ x.y.z（正式期）
-
----
+# Changelog
 
 ## [Unreleased]
 
-### 新增
-
-- 仓库初始化：Go 与 TypeScript 两侧的方案模型、契约向量与 `scripts/contract.sh`
+- 重新初始化：前一版只落 Go 与 TypeScript 两侧的方案模型，未按标准库骨架补齐；本版按五语言仓库重建，旧的 `consult.go` / `solutions.json` 向量与两侧测试一并撤掉
+- 初始化标准库仓库：Python、Rust、TypeScript、Dart、Go 五个语言包骨架（领域名与版本常量 + 冒烟测试）。
+- 加入契约：`tests/contract/package.json` 向量 + 五语言契约测试 + `scripts/contract.sh`（清单与向量一致性）。
+- 加入五个发布工作流 `release-{python,rust,typescript,dart,go}.yml`：质量门禁（标签／清单／CHANGELOG 一致 → 语言检查 → 契约 → 打包预检）→ 注册表发布 → 补 GitHub Release。
