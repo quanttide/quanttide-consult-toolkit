@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- 五语言补齐 `Solution` 模型：字段、校验与验收标准提取（TypeScript 之前已有，Python / Rust / Dart / Go 新增）。
 - 子方案命名约定：`name` 用 `{parent}-{child}`，如 `software-engineering-collect`；类型不变，不另发版。
 
 - TypeScript 包发布 `0.1.0-alpha.2`（npm）：`Solution` 增加可选 `parent`，`name` 收窄为方案唯一标识。

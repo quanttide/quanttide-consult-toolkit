@@ -16,7 +16,21 @@
 
 新增语言包时在 `packages/{语言}/` 下独立发布，互不依赖。
 
-**实现状态**：TypeScript 包已加 `Solution` 模型；其余四包仍是骨架——只导出领域名（`consulting-management`）与版本常量。
+**实现状态**：五个包都已实现 `Solution` 模型（字段、校验与验收标准提取）；其余领域模型待补。
+
+## 模型
+
+`Solution`：一份方案。一个文件夹是一份方案，文件夹里的条目是它的子方案。
+
+| 字段 | 说明 |
+|:--|:--|
+| `name` | 方案唯一标识；顶层用目录名，子方案用 `{parent}-{child}` |
+| `parent` | 父方案；顶层方案为空 |
+| `title` | 方案标题 |
+| `description` | 一句话摘要 |
+| `content` | Markdown 正文，按需求、意图、方案、验收四段组织 |
+
+各语言包提供同一套校验：`name`、`title`、`content` 必填，子方案名带 `{parent}-` 前缀；验收标准从正文任务列表提取。
 
 ## 项目结构
 
@@ -61,4 +75,4 @@ sh scripts/contract.sh rust       # 再跑该语言的契约测试（python|rust
 
 发版前把包内 CHANGELOG 的 `[Unreleased]` 落成 `## [X.Y.Z]`，并同步清单版本。也可在 Actions 页面手动派发，指定标签重跑。
 
-工作流只管「发布前验证 + 发布」，不在 push/PR 上单独跑 CI；需要 PR 门禁时，给对应工作流加 `pull_request` 路径触发即可。
+工作流只管“发布前验证 + 发布”，不在 push/PR 上单独跑 CI；需要 PR 门禁时，给对应工作流加 `pull_request` 路径触发即可。

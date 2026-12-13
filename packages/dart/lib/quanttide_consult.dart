@@ -1,7 +1,9 @@
 /// 咨询管理工具箱 Dart 包。
 ///
-/// 咨询管理领域的共享能力；领域模型就绪后在此按子领域分文件导出。
+/// 咨询管理领域的共享能力。
 library;
+
+export 'src/solution.dart';
 
 /// 领域英文名。
 const String domain = 'consulting-management';

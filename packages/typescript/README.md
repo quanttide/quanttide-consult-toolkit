@@ -11,7 +11,7 @@ npm install quanttide-consult
 ## 使用
 
 ```ts
-import { DOMAIN, VERSION, type Solution } from "quanttide-consult";
+import { DOMAIN, VERSION, criteriaOf, isSolution, type Solution } from "quanttide-consult";
 
 console.log(`${DOMAIN} v${VERSION}`);
 
@@ -20,8 +20,11 @@ const solution: Solution = {
   parent: "devops-engineering",
   title: "工程生命周期交付",
   description: "把一个工程从规划到监控按阶段逐项交付。",
-  content: "1. 收集\n2. 整理",
+  content: "## 验收\n\n- [ ] 换人能只照手册跑通。\n",
 };
+
+isSolution(solution);   // 必填字段与命名前缀
+criteriaOf(solution.content); // ["换人能只照手册跑通。"]
 ```
 
 ## 模型
@@ -29,12 +32,18 @@ const solution: Solution = {
 `Solution`：清单里的一条方案。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+|:--|:--|:--|
 | `name` | `string` | 方案唯一标识：顶层用目录名，子方案用 `{parent}-{child}`，如 `devops-engineering-lifecycle-delivery` |
 | `parent` | `string?` | 父方案，如 `devops-engineering`；顶层方案为空 |
 | `title` | `string` | 方案标题 |
 | `description` | `string` | 一句话摘要 |
 | `content` | `string` | 正文，Markdown |
+
+## 校验与验收提取
+
+`isSolution(value)` 检查 `name`、`title`、`content` 非空，且子方案的 `name` 以 `{parent}-` 开头。
+
+`criteriaOf(content)` 从正文的任务列表条目（`- [ ] 原文`）提取验收标准，顺序与正文一致。
 
 ## 开发
 

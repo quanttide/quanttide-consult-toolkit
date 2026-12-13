@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `Solution` 增加 `isSolution` 校验与 `criteriaOf` 验收标准提取；子方案名必须带 `{parent}-` 前缀。
+
 ## [0.1.0-alpha.2] - 2026-12-13
 
 - `Solution` 增加可选 `parent`：一个文件夹是一份方案，文件夹里的条目是子方案；`name` 收窄为本方案唯一标识。
