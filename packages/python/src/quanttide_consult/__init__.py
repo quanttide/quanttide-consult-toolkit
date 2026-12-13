@@ -4,7 +4,7 @@ from quanttide_consult.solution import Solution, criteria_of
 
 __all__ = ["DOMAIN", "Solution", "__version__", "criteria_of"]
 
-__version__ = "0.1.0-alpha.4"
+__version__ = "0.1.0-beta.1"
 
 #: 领域英文名
 DOMAIN = "consulting-management"

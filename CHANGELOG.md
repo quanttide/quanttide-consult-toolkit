@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Go 包发布 `0.1.0-beta.1`（模块别名标签 `packages/go/v0.1.0-beta.1`）：`Solution` 与验收标准提取首次以 Go 模块形式对外可取。
+- 五语言清单与契约向量同步对齐 `0.1.0-beta.1`；本次只发布 Go。
 - TypeScript 包发布 `0.1.0-alpha.4`（npm）：`Solution` 增加 `id`（UUID）。五语言模型与校验同步。
 - 五语言清单与契约向量同步对齐 `0.1.0-alpha.4`；本次只发布 TypeScript。
 - TypeScript 包发布 `0.1.0-alpha.3`（npm）：`Solution` 增加校验与验收标准提取；五语言模型实现已齐。
