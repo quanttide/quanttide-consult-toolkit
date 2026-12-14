@@ -3,6 +3,10 @@
 /// 咨询管理领域的共享能力。
 library;
 
+export 'src/application/error.dart';
+export 'src/application/operations.dart';
+export 'src/application/repository.dart';
+export 'src/application/target.dart';
 export 'src/solution.dart';
 
 /// 领域英文名。

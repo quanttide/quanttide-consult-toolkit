@@ -15,13 +15,13 @@ dependencies:
 import 'package:quanttide_consult/quanttide_consult.dart';
 
 void main() {
-  final solution = Solution(
+  const solution = Solution(
     id: '6f1c2a9e-3b4d-4c8a-9e2f-7a5b1d3c6e8f',
     name: 'devops-engineering-lifecycle-delivery',
     parent: 'devops-engineering',
     title: '工程生命周期交付',
     description: '把一个工程从规划到监控按阶段逐项交付。',
-    content: '## 验收\n\n- [ ] 换人能只照手册跑通。\n',
+    content: '## 反馈\n\n- [ ] 换人能只照手册跑通。\n',
   );
 
   solution.validate();
@@ -30,7 +30,9 @@ void main() {
 }
 ```
 
-`validate()` 检查 `id` 为 UUID，`name`、`title`、`content` 非空，且子方案名以 `{parent}-` 开头；`criteria` / `criteriaOf` 从正文任务列表提取验收标准。
+`validate()` 检查 `id` 为 UUID，`name`、`title`、`content` 非空，且子方案名以 `{parent}-` 开头；`validateForCreate()` 允许空 `id`；`criteria` / `criteriaOf` 从正文 `## 反馈` 章节的任务列表提取验收标准。`Solution.fromJson` / `toJson` 是对外报文形状。
+
+Application 层通过 `SolutionRepository` Port 访问数据面，提供 `resolve`、`create`、`update`、`delete`、`parseTarget`、`toApplicationError`，以及封闭的 `RepositoryError` / `ApplicationError` 错误体系；完整契约见 [`docs/api-references/dart.md`](../../docs/api-references/dart.md)。
 
 ## 开发
 

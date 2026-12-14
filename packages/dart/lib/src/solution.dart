@@ -2,8 +2,10 @@
 ///
 /// 一个文件夹是一份方案，文件夹里的条目是它的子方案。`id` 是全局唯一标识（UUID），
 /// `name` 是方案名：顶层用目录名，子方案用 `{parent}-{child}`；`parent` 指回父方案。
-/// 正文是 Markdown，按 需求 → 意图 → 方案 → 验收 四段组织。
+/// 正文是 Markdown，按 困境 → 原因 → 处方 → 反馈 四段组织。
 library;
+
+import 'uuid.dart';
 
 /// 一个咨询解决方案：全局标识、方案名、父方案、标题、一句话描述与 Markdown 正文。
 class Solution {
@@ -18,15 +20,17 @@ class Solution {
   });
 
   /// 从 JSON 对象解析。
+  ///
+  /// 文本字段缺失或为 `null` 时取空串，非字符串抛 `FormatException`；
+  /// `parent` 缺失、为 `null`、空串或非字符串都归 `null`。
   factory Solution.fromJson(Map<String, dynamic> json) {
-    final parent = json['parent'];
     return Solution(
-      id: '${json['id'] ?? ''}',
-      name: '${json['name'] ?? ''}',
-      title: '${json['title'] ?? ''}',
-      description: '${json['description'] ?? ''}',
-      content: '${json['content'] ?? ''}',
-      parent: parent is String && parent.isNotEmpty ? parent : null,
+      id: _stringField(json, 'id'),
+      name: _stringField(json, 'name'),
+      title: _stringField(json, 'title'),
+      description: _stringField(json, 'description'),
+      content: _stringField(json, 'content'),
+      parent: _parentField(json['parent']),
     );
   }
 
@@ -45,8 +49,21 @@ class Solution {
   /// 一句话摘要。
   final String description;
 
-  /// Markdown 正文：需求、意图、方案、验收四段。
+  /// Markdown 正文：困境、原因、处方、反馈四段。
   final String content;
+
+  /// 转成 JSON 对象；`parent` 为 `null` 时省略该字段。
+  Map<String, dynamic> toJson() {
+    final row = <String, dynamic>{'id': id, 'name': name};
+    final p = parent;
+    if (p != null) {
+      row['parent'] = p;
+    }
+    row['title'] = title;
+    row['description'] = description;
+    row['content'] = content;
+    return row;
+  }
 
   /// 必填字段与命名前缀是否齐备。
   bool get isValid {
@@ -58,26 +75,38 @@ class Solution {
     return true;
   }
 
-  /// 必填字段缺一个、id 不是 UUID、或子方案名前缀不对就抛 `ArgumentError`。
+  /// 必填字段缺一个、id 不是 UUID、或子方案名前缀不对就抛 `ValidationError`。
   void validate() {
     if (id.isEmpty) {
-      throw ArgumentError('id is required');
+      throw ValidationError('id is required');
     }
-    if (!_uuid.hasMatch(id)) {
-      throw ArgumentError('id must be a UUID');
+    if (!isUuid(id)) {
+      throw ValidationError('id must be a UUID');
     }
+    _validateFields();
+  }
+
+  /// 新建前校验：id 可为空串（缺省由存储端生成），非空时必须是 UUID，其余字段同 `validate`。
+  void validateForCreate() {
+    if (id.isNotEmpty && !isUuid(id)) {
+      throw ValidationError('id must be a UUID');
+    }
+    _validateFields();
+  }
+
+  void _validateFields() {
     if (name.isEmpty) {
-      throw ArgumentError('name is required');
+      throw ValidationError('name is required');
     }
     if (title.isEmpty) {
-      throw ArgumentError('title is required');
+      throw ValidationError('title is required');
     }
     if (content.isEmpty) {
-      throw ArgumentError('content is required');
+      throw ValidationError('content is required');
     }
     final p = parent;
     if (p != null && p.isNotEmpty && !name.startsWith('$p-')) {
-      throw ArgumentError('name must start with parent + "-"');
+      throw ValidationError('name must start with parent + "-"');
     }
   }
 
@@ -85,21 +114,79 @@ class Solution {
   List<String> get criteria => criteriaOf(content);
 }
 
+/// 领域校验失败：原因文案与校验规则一一对应。
+class ValidationError extends ArgumentError {
+  /// 构造一条校验失败。
+  ValidationError(String message) : super(message);
+
+  @override
+  String toString() => '$message';
+}
+
+String _stringField(Map<String, dynamic> json, String key) {
+  final value = json[key];
+  if (value == null) {
+    return '';
+  }
+  if (value is String) {
+    return value;
+  }
+  throw FormatException('$key must be a string');
+}
+
+String? _parentField(Object? value) {
+  return value is String && value.isNotEmpty ? value : null;
+}
+
 /// 正文里的任务列表条目：一条一个验收标准，判定记录按原文落 key。
-final RegExp _taskItem = RegExp(
-  r'^\s*[-*+]\s+\[[ xX]\]\s+(.+?)[ \t]*$',
-  multiLine: true,
-);
+final RegExp _taskItem = RegExp(r'^\s*[-*+]\s+\[[ xX]\]\s+(.+?)[ \t]*$');
 
-/// UUID 形状：8-4-4-4-12 位十六进制。
-final RegExp _uuid = RegExp(
-  r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
-);
-
-/// 从正文里取出验收标准原文，顺序与正文一致。
+/// 从正文“反馈”段（二级标题 `## 反馈` 所属章节）取出验收标准原文，顺序与正文一致。
 ///
-/// 验收标准不单独存字段——它住在正文“验收”段的任务列表条目里（`- [ ] 原文`），
+/// 章节到下一个同级或更高级标题（`#` 或 `##`）为止，`###` 等更深标题及其条目仍属于反馈段；
+/// 没有反馈章节时返回空列表。
+/// 验收标准不单独存字段——它住在正文“反馈”段的任务列表条目里（`- [ ] 原文`），
 /// 所以标准改了原文，按旧原文落下的判定不再计数。
-List<String> criteriaOf(String content) => [
-  for (final match in _taskItem.allMatches(content)) match.group(1)!,
-];
+List<String> criteriaOf(String content) {
+  final out = <String>[];
+  var inFeedback = false;
+  for (final rawLine in content.split('\n')) {
+    final line = rawLine.endsWith('\r')
+        ? rawLine.substring(0, rawLine.length - 1)
+        : rawLine;
+    final heading = _parseHeading(line);
+    if (heading != null) {
+      if (heading.level <= 2) {
+        inFeedback = heading.level == 2 && heading.title == '反馈';
+      }
+      continue;
+    }
+    if (!inFeedback) {
+      continue;
+    }
+    final match = _taskItem.firstMatch(line);
+    if (match != null) {
+      out.add(match.group(1)!);
+    }
+  }
+  return out;
+}
+
+({int level, String title})? _parseHeading(String line) {
+  final trimmed = line.trimLeft();
+  if (!trimmed.startsWith('#')) {
+    return null;
+  }
+  var level = 0;
+  while (level < trimmed.length && trimmed[level] == '#') {
+    level++;
+  }
+  if (level > 6) {
+    return null;
+  }
+  final rest = trimmed.substring(level);
+  if (rest.isNotEmpty && rest[0] != ' ' && rest[0] != '\t') {
+    return null;
+  }
+  return (level: level, title: rest.trim());
+}
