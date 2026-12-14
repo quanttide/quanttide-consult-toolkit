@@ -136,7 +136,7 @@ Rust 的 Application 层直接导出 `resolve`、仓储 Port 与错误类型，�
 
 ### 常量
 
-五语言共用领域英文名 `"consulting-management"`，由契约向量钉住，改它要五种语言一起改。版本各语言独立计版，不进契约，取值以各包清单为准。
+五语言共用领域英文名 `"consulting-management"`，由 `scripts/contract.sh` 的 `contract_domain` 钉住，改它要五种语言一起改。版本各语言独立计版，不进契约，取值以各包清单为准。
 
 | **语言** | **领域常量** | **版本常量** |
 |:--|:--|:--|

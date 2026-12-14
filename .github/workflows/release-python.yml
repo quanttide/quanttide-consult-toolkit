@@ -49,7 +49,7 @@ jobs:
       - run: uv run pytest
       - run: uv build
 
-      # 契约：五个语言包与 tests/contract/package.json 的领域名、版本必须一致
+      # 契约：五个语言包与 scripts/contract.sh 的领域名必须一致
       - name: contract（五语言一致）
         run: sh ../../scripts/contract.sh python
 

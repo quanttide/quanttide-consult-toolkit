@@ -11,8 +11,7 @@ quanttide-consult-toolkit/
 │   ├── typescript/       # TypeScript 包（quanttide-consult）
 │   ├── dart/             # Dart 包（quanttide_consult）
 │   └── go/               # Go 包（quanttide_consult）
-├── scripts/contract.sh   # 五语言契约一致性
-├── tests/contract/       # 契约向量（各语言共用一份正本）
+├── scripts/contract.sh   # 五语言契约一致性（领域名唯一正本）
 ├── AGENTS.md
 ├── CHANGELOG.md
 └── README.md
@@ -20,14 +19,14 @@ quanttide-consult-toolkit/
 
 ## 契约
 
-`tests/contract/package.json` 钉住五个语言包共同的领域名；各语言在 `test/`（Go 在 `pkg/`）下有读该向量的契约测试。**改领域名时清单与向量一起改**，`contract.sh` 会把漏改的挑出来。版本各语言独立计版，不进契约。
+`scripts/contract.sh` 的 `contract_domain` 钉住五个语言包共同的领域名；各语言在 `test/`（Go 在 `pkg/`）下有读该脚本的契约测试。**改领域名时清单与脚本一起改**，`contract.sh` 会把漏改的挑出来。版本各语言独立计版，不进契约。
 
-契约测试读向量的路径按各语言的工作目录写（`cargo test` / `dart test` 的工作目录是包根，`go test` 是包目录），移动向量位置时五个测试一起改。
+契约测试读脚本的路径按各语言的工作目录写（`cargo test` / `dart test` 的工作目录是包根，`go test` 是包目录），移动脚本位置时五个测试一起改。
 
 ## 各语言检查命令
 
 ```bash
-sh scripts/contract.sh            # 只查五语言与向量一致
+sh scripts/contract.sh            # 只查五语言与契约一致
 sh scripts/contract.sh rust       # 再跑 Rust 契约测试
 
 cd packages/python     && uv sync --locked && uv run pytest

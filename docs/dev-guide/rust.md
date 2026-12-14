@@ -285,7 +285,7 @@ CLI 收尾照通用步骤、跳过“包仓储”：显式依赖 `quanttide-cons
 - 四个转换命令（`requirement`、`research`、`decision`、`execution`）是 qtconsult 自有，LLM 提示词与写盘不进本包。
 - 凭据怎么拿是应用配置（qtconsult 走 token 或口令，qtcloud-consult 走凭据文件），各自实现 `from_env`；本包只管“写前先取令牌，取不到就说清楚”的报错形状。
 - HTTP 客户端不进本包：仓储由应用用自己的 HTTP 栈实现，SDK 只定义契约并用假仓储测行为。
-- 五语言契约向量只钉领域名，SDK 的 Application 与 CLI 两层是 Rust 侧独有的增量，不进向量。
+- 五语言契约只钉领域名，SDK 的 Application 与 CLI 两层是 Rust 侧独有的增量，不进契约。
 - 定位语要跟着改：README 与 AGENTS 写明 Rust 包按 SDK 走，其余四语言仍是纯模型包。
 
 ## 落地顺序

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- 契约向量并入 `scripts/contract.sh`，删除 `tests/contract/package.json`；领域名唯一正本收进脚本的 `contract_domain`，五语言契约测试改读脚本。
 - 新增文档站配置 `docs/myst.yml`、`docs/README.md` 与 `.github/workflows/deploy-docs.yml`（main 推送发布到 GitHub Pages），`toc` 按介绍、用户指南、开发指南、API 参考排序。
 - 新增用户接入指南 `docs/user-guide/index.md`：从 Rust 扩展到五语言，按接入者视角写三层复用、应用角色与依赖边界、安装、五步接入、错误模型、数据迁移与验收，并以 `qtcloud-consult` 与 `qtconsult` 为上游案例；收敛创建输入空值语义、按操作语义映射 HTTP 404、区分 Application `update` 契约与 Rust CLI 文件输入策略，补迁移重复执行安全约束。
 - 新增五合一 API 参考 `docs/api-references/index.md`：统一五语言操作契约、Domain 模型与校验、Application 仓储与错误语义、跨语言命名对照，并保留 Rust CLI 集成与退出码。

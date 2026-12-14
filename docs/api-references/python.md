@@ -141,7 +141,7 @@ DOMAIN = "consulting-management"
 __version__ = "0.1.0-alpha.1"
 ```
 
-行为与边界：`DOMAIN` 是契约向量钉住的领域英文名，改它要五种语言一起改；`__version__` 与 `pyproject.toml` 的 `version` 对齐，版本各语言独立计版，不进契约。
+行为与边界：`DOMAIN` 是 `scripts/contract.sh` 的 `contract_domain` 钉住的领域英文名，改它要五种语言一起改；`__version__` 与 `pyproject.toml` 的 `version` 对齐，版本各语言独立计版，不进契约。
 
 错误：无。
 

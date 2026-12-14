@@ -15,7 +15,7 @@ packages/rust/
 │   └── application/ # 应用层：repository、error、target、resolve
 └── tests/
     ├── package.rs     # 包清单契约测试
-    ├── contract.rs    # 五语言契约向量测试
+    ├── contract.rs    # 五语言契约测试
     └── application.rs # 仓储与定位契约测试（内存仓储）
 ```
 

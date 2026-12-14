@@ -44,8 +44,7 @@ quanttide-consult-toolkit/
 │   ├── typescript/       # TypeScript 包（quanttide-consult）
 │   ├── dart/             # Dart 包（quanttide_consult）
 │   └── go/               # Go 包（quanttide_consult）
-├── scripts/contract.sh   # 五语言契约一致性（清单／常量 ↔ 向量）
-├── tests/contract/       # 契约向量：各语言共用一份正本
+├── scripts/contract.sh   # 五语言契约一致性（领域名唯一正本）
 ├── AGENTS.md
 ├── CHANGELOG.md
 └── README.md
@@ -53,10 +52,10 @@ quanttide-consult-toolkit/
 
 ## 契约
 
-[`tests/contract/package.json`](tests/contract/package.json) 是五语言共用的唯一正本，钉住领域名；各语言的契约测试读同一份向量，`scripts/contract.sh` 再把五个清单与常量同向量对一遍。版本各语言独立计版，不进契约。
+[`scripts/contract.sh`](scripts/contract.sh) 是五语言共用的契约正本，在 `contract_domain` 钉住领域名；脚本把五个清单与常量对它一遍，各语言的契约测试也读这个值。版本各语言独立计版，不进契约。
 
 ```bash
-sh scripts/contract.sh            # 只查五语言与向量是否一致
+sh scripts/contract.sh            # 只查五语言与契约是否一致
 sh scripts/contract.sh rust       # 再跑该语言的契约测试（python|rust|typescript|dart|go）
 ```
 
