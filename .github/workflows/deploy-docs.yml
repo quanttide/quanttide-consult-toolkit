@@ -1,0 +1,68 @@
+# 发布 docs：docs/ 合入 main 即构建 MyST 文档站，发布到 GitHub Pages。
+
+name: Deploy Docs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'docs/**'
+      - '.github/workflows/deploy-docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: deploy-docs
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Docs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install MyST
+        run: npm install -g mystmd
+
+      # 项目站在 /quanttide-consult-toolkit 子路径下，资源与站内链接都靠 BASE_URL 前缀
+      - name: Build
+        working-directory: docs
+        env:
+          BASE_URL: /quanttide-consult-toolkit
+        run: myst build --html --ci
+
+      - name: Add 404 page
+        working-directory: docs
+        run: cp _build/html/index.html _build/html/404.html
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/_build/html
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

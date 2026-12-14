@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- 新增文档站配置 `docs/myst.yml`、`docs/README.md` 与 `.github/workflows/deploy-docs.yml`（main 推送发布到 GitHub Pages），`toc` 按介绍、用户指南、开发指南、API 参考排序。
+- 新增用户接入指南 `docs/user-guide/index.md`：从 Rust 扩展到五语言，按接入者视角写三层复用、应用角色与依赖边界、安装、五步接入、错误模型、数据迁移与验收，并以 `qtcloud-consult` 与 `qtconsult` 为上游案例；收敛创建输入空值语义、按操作语义映射 HTTP 404、区分 Application `update` 契约与 Rust CLI 文件输入策略，补迁移重复执行安全约束。
+- 新增五合一 API 参考 `docs/api-references/index.md`：统一五语言操作契约、Domain 模型与校验、Application 仓储与错误语义、跨语言命名对照，并保留 Rust CLI 集成与退出码。
+- 接入指南合并进 `docs/dev-guide/rust.md`，删除 `docs/user-guide/rust.md`。
 - TypeScript 包发布 `0.1.0-beta.1`（标签 `typescript/v0.1.0-beta.1`）：按 API 参考补齐 Domain 与 Application 层——`SolutionInput`、`validate` / `validateForCreate` / `ValidationError`、`criteriaOf` 按 `## 反馈` 章节提取；`SolutionRepository` Port、封口错误类与 `toApplicationError`、`Target` / `parseTarget`、`resolve` / `create` / `update` / `deleteSolution`，补契约测试。
 - Go 包发布 `0.1.1`（标签 `go/v0.1.1`，模块别名标签 `packages/go/v0.1.1`）：`Criteria` 改为只提取 `## 反馈` 章节内的任务列表条目；正文四段口径同步为困境、原因、处方、反馈。
 - Rust 包发布 `0.1.1`（标签 `rust/v0.1.1`）：`criteria` 改为只提取 `## 反馈` 章节内的任务列表条目；正文四段口径同步为困境、原因、处方、反馈。
@@ -11,7 +15,7 @@
 - Go 包发布 `0.1.0-rc.1`（模块别名标签 `packages/go/v0.1.0-rc.1`，标签 `go/v0.1.0-rc.1`）：新增 Application 层（`SolutionRepository`、`RepositoryError` / `ApplicationError`、`Target` / `ParseTarget`、`Resolve` / `Create` / `Update` / `Delete` 与转换函数）与 `ValidateForCreate`，补契约测试与 API 参考。
 - Rust 包发布 `0.1.0-beta.1`（标签 `rust/v0.1.0-beta.1`）：新增 `Solution::validate_for_create`（新建允许空 id，其余同 `validate`），CLI 新建校验去掉占位 UUID；同步 API 参考、接入与开发指南。
 - Rust 包发布 `0.1.0-alpha.2`（标签 `rust/v0.1.0-alpha.2`）：补齐 `serde` 与 `cli` 两个 feature——`Solution` 报文序列化、`SolutionCommand` 五动词、`execute` 与三个渲染纯函数，两个 CLI 应用可直接消费共享入口。
-- 新增接入指南 `docs/user-guide/rust.md`：qtcloud-consult 与 qtconsult 如何接入标准库、HTTP 仓储如何公开、方案数据迁移与旧 `/solutions` 路由退役的六步顺序；开发指南与 API 参考同步迁移决策（`qtconsult` 方案管理迁到 qtcloud-consult 数据面，两处口径随迁移消解）。
+- 新增接入指南（后并入 `docs/dev-guide/rust.md`）：qtcloud-consult 与 qtconsult 如何接入标准库、HTTP 仓储如何公开、方案数据迁移与旧 `/solutions` 路由退役的六步顺序；开发指南与 API 参考同步迁移决策（`qtconsult` 方案管理迁到 qtcloud-consult 数据面，两处口径随迁移消解）。
 - Rust 包发布 `0.1.0-alpha.1`（crates.io，标签 `rust/v0.1.0-alpha.1`）：首次发布，含 `Solution` 模型与 Application 层 SDK——仓储 Port、应用错误与 `Target` 定位。
 - 契约只钉领域名：`contract.sh`、五语言契约测试与向量去掉版本对表，版本各语言独立计版。
 - Rust 包按 SDK 分层：新增 `application` 层（`SolutionRepository` Port、`RepositoryError` / `ApplicationError`、`Target` 定位与 `resolve`），`Solution` 移入 `domain` 模块（根路径再导出保留），`validate` 改回 `ValidationError`；契约与内存仓储测试见 `packages/rust/tests/application.rs`，契约表述见 `docs/api-references/rust.md`，设计结论见 `docs/dev-guide/rust.md`。

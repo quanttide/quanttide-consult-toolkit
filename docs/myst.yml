@@ -1,0 +1,31 @@
+version: 1
+project:
+  title: 量潮咨询标准库文档
+  description: quanttide-consult 标准库文档：跨语言方案模型、校验、仓储契约、接入指南与 API 参考。
+  keywords: [量潮, 咨询, 标准库, 方案管理]
+  authors:
+    - name: 量潮科技
+  license: CC-BY-4.0
+  github: https://github.com/quanttide/quanttide-consult-toolkit
+  source: https://github.com/quanttide/quanttide-consult-toolkit/tree/main/docs
+  toc:
+    - file: intro/index.md
+    - title: 用户指南
+      children:
+        - file: user-guide/index.md
+    - title: 开发指南
+      children:
+        - file: dev-guide/rust.md
+        - file: dev-guide/target.md
+    - title: API 参考
+      children:
+        - file: api-references/index.md
+        - file: api-references/rust.md
+        - file: api-references/go.md
+        - file: api-references/typescript.md
+        - file: api-references/python.md
+        - file: api-references/dart.md
+site:
+  template: book-theme
+  options:
+    folders: true
