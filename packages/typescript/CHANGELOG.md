@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
+正式版（同 0.1.0-beta.1，无功能变更）。
+
 ## [0.1.0-beta.1] - 2026-12-14
 
 - 补齐 Application 层：`SolutionRepository` Port、封口 `RepositoryError` / `ApplicationError` 错误类与 `toApplicationError`、`Target` / `parseTarget`，以及 `resolve` / `create` / `update` / `deleteSolution` 操作。
