@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- TypeScript 包发布 `0.1.0-beta.1`（标签 `typescript/v0.1.0-beta.1`）：按 API 参考补齐 Domain 与 Application 层——`SolutionInput`、`validate` / `validateForCreate` / `ValidationError`、`criteriaOf` 按 `## 反馈` 章节提取；`SolutionRepository` Port、封口错误类与 `toApplicationError`、`Target` / `parseTarget`、`resolve` / `create` / `update` / `deleteSolution`，补契约测试。
+- Go 包发布 `0.1.1`（标签 `go/v0.1.1`，模块别名标签 `packages/go/v0.1.1`）：`Criteria` 改为只提取 `## 反馈` 章节内的任务列表条目；正文四段口径同步为困境、原因、处方、反馈。
+- Rust 包发布 `0.1.1`（标签 `rust/v0.1.1`）：`criteria` 改为只提取 `## 反馈` 章节内的任务列表条目；正文四段口径同步为困境、原因、处方、反馈。
+- 新增 TypeScript 包 API 参考 `docs/api-references/typescript.md`：Domain（`Solution` / `validate` / `validateForCreate` / `criteriaOf`）与 Application（`SolutionRepository`、错误类型、`Target`、`resolve` / `create` / `update` / `deleteSolution`）的 TypeScript 表达。
 - Go 包发布 `0.1.0`（标签 `go/v0.1.0`，模块别名标签 `packages/go/v0.1.0`）：首个稳定版，从 `0.1.0-rc.1` 晋级，功能不变。
 - Rust 包发布 `0.1.0`（crates.io，标签 `rust/v0.1.0`）：首个稳定版，从 `0.1.0-beta.1` 晋级，功能不变。
 - Go 包发布 `0.1.0-rc.1`（模块别名标签 `packages/go/v0.1.0-rc.1`，标签 `go/v0.1.0-rc.1`）：新增 Application 层（`SolutionRepository`、`RepositoryError` / `ApplicationError`、`Target` / `ParseTarget`、`Resolve` / `Create` / `Update` / `Delete` 与转换函数）与 `ValidateForCreate`，补契约测试与 API 参考。

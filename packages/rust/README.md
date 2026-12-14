@@ -8,7 +8,7 @@
 
 ```toml
 [dependencies]
-quanttide-consult = { version = "0.1.0", features = ["serde", "cli"] }
+quanttide-consult = { version = "0.1.1", features = ["serde", "cli"] }
 ```
 
 ## 使用
@@ -23,7 +23,7 @@ let solution = Solution::new(
     "devops-engineering-lifecycle-delivery",
     "工程生命周期交付",
     "把一个工程从规划到监控按阶段逐项交付。",
-    "## 验收\n\n- [ ] 换人能只照手册跑通。\n",
+    "## 反馈\n\n- [ ] 换人能只照手册跑通。\n",
 )
 .with_parent("devops-engineering");
 
@@ -31,7 +31,7 @@ solution.validate().unwrap();
 criteria(&solution.content); // ["换人能只照手册跑通。"]
 ```
 
-`validate` 检查 `id` 为 UUID，`name`、`title`、`content` 非空，且子方案名以 `{parent}-` 开头；新建输入用 `validate_for_create`（`id` 可为空，由存储端生成）；`criteria` 从正文任务列表提取验收标准。
+`validate` 检查 `id` 为 UUID，`name`、`title`、`content` 非空，且子方案名以 `{parent}-` 开头；新建输入用 `validate_for_create`（`id` 可为空，由存储端生成）；`criteria` 从正文“反馈”段（`## 反馈` 章节）的任务列表提取验收标准。
 
 应用层——实现存取 Port，定位交给 SDK：
 

@@ -2,7 +2,7 @@
 //!
 //! 一个文件夹是一份方案，文件夹里的条目是它的子方案。`id` 是全局唯一标识（UUID），
 //! `name` 是方案名：顶层用目录名，子方案用 `{parent}-{child}`；`parent` 指回父方案。
-//! 正文是 Markdown，按 需求 → 意图 → 方案 → 验收 四段组织。
+//! 正文是 Markdown，按 困境 → 原因 → 处方 → 反馈 四段组织。
 
 /// 一个咨询解决方案：全局标识、方案名、父方案、标题、一句话描述与 Markdown 正文。
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -30,7 +30,7 @@ pub struct Solution {
     /// 一句话摘要。
     #[cfg_attr(feature = "serde", serde(default))]
     pub description: String,
-    /// Markdown 正文：需求、意图、方案、验收四段。
+    /// Markdown 正文：困境、原因、处方、反馈四段。
     #[cfg_attr(feature = "serde", serde(default))]
     pub content: String,
 }

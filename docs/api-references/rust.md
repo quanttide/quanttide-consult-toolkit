@@ -21,7 +21,7 @@ SDK 提供的能力，按是否经 `SolutionRepository` Port 访问数据面分�
 
 - `Solution`：结构体与构造。
 - `validate`、`validate_for_create` 与 `ValidationError`：必填、UUID、子方案前缀校验，失败回 `ValidationError`；`validate_for_create` 允许新建时 `id` 为空，其余规则相同。
-- `criteria`：验收标准提取。
+- `criteria`：验收标准提取，只认正文二级标题 `## 反馈` 所属章节的任务列表条目（到下一个 `#` / `##` 标题为止，`###` 等更深标题仍属于反馈段；没有反馈章节返回空列表）。
 - `DOMAIN`、`VERSION`：常量。
 - `serde` feature：字段与报文同口径；`parent` 为 `None` 时省略，空串归 `None`；缺省字段按空值处理。
 

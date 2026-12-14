@@ -4,7 +4,7 @@ package quanttide_consult
 //
 // 一个文件夹是一份方案，文件夹里的条目是它的子方案。ID 是全局唯一标识（UUID），
 // Name 是方案名：顶层用目录名，子方案用 {parent}-{child}；Parent 指回父方案。
-// Content 是 Markdown，按需求、意图、方案、验收四段组织。
+// Content 是 Markdown，按困境、原因、处方、反馈四段组织。
 type Solution struct {
 	// ID 全局唯一标识，UUID。
 	ID string `json:"id"`
@@ -16,6 +16,6 @@ type Solution struct {
 	Title string `json:"title"`
 	// Description 一句话摘要。
 	Description string `json:"description"`
-	// Content Markdown 正文：需求、意图、方案、验收四段。
+	// Content Markdown 正文：困境、原因、处方、反馈四段。
 	Content string `json:"content"`
 }

@@ -16,7 +16,7 @@
 
 新增语言包时在 `packages/{语言}/` 下独立发布，互不依赖。
 
-**实现状态**：五个包都已实现 `Solution` 模型（字段、校验与验收标准提取）；Rust 与 Go 已补 Application 层（仓储 Port、定位、应用操作与错误转换），其余语言与领域模型待补。
+**实现状态**：五个包都已实现 `Solution` 模型（字段、校验与验收标准提取）；Rust、Go 与 TypeScript 已补 Application 层（仓储 Port、定位、应用操作与错误转换），其余语言待补。
 
 ## 模型
 
@@ -29,9 +29,9 @@
 | `parent` | 父方案；顶层方案为空 |
 | `title` | 方案标题 |
 | `description` | 一句话摘要 |
-| `content` | Markdown 正文，按需求、意图、方案、验收四段组织 |
+| `content` | Markdown 正文，按困境、原因、处方、反馈四段组织 |
 
-各语言包提供同一套校验：`id` 为 UUID，`name`、`title`、`content` 必填，子方案名带 `{parent}-` 前缀；验收标准从正文任务列表提取。
+各语言包提供同一套校验：`id` 为 UUID，`name`、`title`、`content` 必填，子方案名带 `{parent}-` 前缀；验收标准从正文 `## 反馈` 章节的任务列表提取。
 
 ## 项目结构
 

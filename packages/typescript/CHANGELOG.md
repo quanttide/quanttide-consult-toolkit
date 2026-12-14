@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.1.0-beta.1] - 2026-12-14
+
+- 补齐 Application 层：`SolutionRepository` Port、封口 `RepositoryError` / `ApplicationError` 错误类与 `toApplicationError`、`Target` / `parseTarget`，以及 `resolve` / `create` / `update` / `deleteSolution` 操作。
+- 补齐 Domain 校验：`SolutionInput`、`validate` / `validateForCreate`、`ValidationError`；`isSolution` 与 `validate` 同一套规则。
+- `criteriaOf` 改为只提取 `## 反馈` 章节内的任务列表条目；正文四段口径同步为困境、原因、处方、反馈。
+
 ## [0.1.0-alpha.4] - 2026-12-13
 
 - `Solution` 增加 `id`（UUID，必填）；校验同时检查 `id` 格式与子方案命名前缀。

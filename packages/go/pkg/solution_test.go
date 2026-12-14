@@ -15,7 +15,7 @@ func TestSolutionValidate(t *testing.T) {
 		Parent:      "devops-engineering",
 		Title:       "工程生命周期交付",
 		Description: "把一个工程从规划到监控按阶段逐项交付。",
-		Content:     "## 验收\n",
+		Content:     "## 反馈\n",
 	}
 	if err := full.Validate(); err != nil {
 		t.Fatalf("完整方案不应报错：%v", err)
@@ -55,7 +55,7 @@ func TestSolutionTopLevelWithoutParent(t *testing.T) {
 }
 
 func TestSolutionCriteria(t *testing.T) {
-	content := "## 验收\n\n- [ ] 读得到有权限的仓库。\n- [x] 改动落在本人分支。\n  - [ ] 换人能跑通。\n- 普通列表项不算标准。\n"
+	content := "## 反馈\n\n- [ ] 读得到有权限的仓库。\n- [x] 改动落在本人分支。\n  - [ ] 换人能跑通。\n- 普通列表项不算标准。\n"
 	solution := quanttide_consult.Solution{ID: id, Name: "lifecycle-delivery", Title: "标题", Content: content}
 
 	got := solution.Criteria()
@@ -67,5 +67,30 @@ func TestSolutionCriteria(t *testing.T) {
 		if got[i] != want[i] {
 			t.Fatalf("第 %d 条不符：%q", i, got[i])
 		}
+	}
+}
+
+func TestSolutionCriteriaScopedToFeedbackSection(t *testing.T) {
+	content := "## 困境\n\n- [ ] 不算。\n\n## 反馈\n\n- [ ] 算。\n\n### 指标\n\n- [ ] 子标题里的也算。\n\n## 处方\n\n- [ ] 不算。\n"
+	solution := quanttide_consult.Solution{ID: id, Name: "lifecycle-delivery", Title: "标题", Content: content}
+
+	got := solution.Criteria()
+	want := []string{"算。", "子标题里的也算。"}
+	if len(got) != len(want) {
+		t.Fatalf("反馈段验收标准数量不符：%v", got)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("第 %d 条不符：%q", i, got[i])
+		}
+	}
+}
+
+func TestSolutionCriteriaIgnoresNonFeedbackHeadings(t *testing.T) {
+	content := "### 反馈\n\n- [ ] 不算。\n\n# 反馈\n\n- [ ] 也不算。\n"
+	solution := quanttide_consult.Solution{ID: id, Name: "lifecycle-delivery", Title: "标题", Content: content}
+
+	if got := solution.Criteria(); len(got) != 0 {
+		t.Fatalf("非二级反馈标题不应提取：%v", got)
 	}
 }

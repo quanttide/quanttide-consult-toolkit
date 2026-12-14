@@ -5,7 +5,7 @@
 ## 安装
 
 ```bash
-go get github.com/quanttide/quanttide-consult-toolkit/packages/go@v0.1.0
+go get github.com/quanttide/quanttide-consult-toolkit/packages/go@v0.1.1
 ```
 
 ## 使用
@@ -19,7 +19,7 @@ solution := quanttide_consult.Solution{
 	Parent:      "devops-engineering",
 	Title:       "工程生命周期交付",
 	Description: "把一个工程从规划到监控按阶段逐项交付。",
-	Content:     "## 验收\n\n- [ ] 换人能只照手册跑通。\n",
+	Content:     "## 反馈\n\n- [ ] 换人能只照手册跑通。\n",
 }
 
 if err := solution.Validate(); err != nil {
@@ -28,7 +28,7 @@ if err := solution.Validate(); err != nil {
 solution.Criteria() // ["换人能只照手册跑通。"]
 ```
 
-`Validate` 检查 `id` 为 UUID，`name`、`title`、`content` 非空，且子方案名以 `{parent}-` 开头；`Criteria` 从正文任务列表提取验收标准。
+`Validate` 检查 `id` 为 UUID，`name`、`title`、`content` 非空，且子方案名以 `{parent}-` 开头；`Criteria` 从正文“反馈”段（`## 反馈` 章节）的任务列表提取验收标准。
 
 ## Application 层
 
@@ -38,7 +38,7 @@ solution.Criteria() // ["换人能只照手册跑通。"]
 solution, err := quanttide_consult.Create(ctx, repo, quanttide_consult.Solution{
 	Name:    "vibe-coding",
 	Title:   "AI 编程",
-	Content: "## 方案\n",
+	Content: "## 处方\n",
 })
 ```
 

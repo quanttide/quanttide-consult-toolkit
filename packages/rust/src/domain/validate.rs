@@ -86,7 +86,7 @@ mod tests {
         let top = Solution::new(ID, "devops-engineering", "工程交付", "", "## 方案\n");
         assert_eq!(top.validate(), Ok(()));
 
-        let child = Solution::new(ID, "devops-engineering-delivery", "交付", "", "## 验收\n")
+        let child = Solution::new(ID, "devops-engineering-delivery", "交付", "", "## 反馈\n")
             .with_parent("devops-engineering");
         assert_eq!(child.validate(), Ok(()));
     }

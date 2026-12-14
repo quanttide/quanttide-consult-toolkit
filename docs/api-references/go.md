@@ -47,7 +47,7 @@ solution := quanttide_consult.Solution{
     Parent:      "software-engineering",
     Title:       "需求收集",
     Description: "把散落的诉求收成一份能开工的需求。",
-    Content:     "## 验收\n\n- [ ] 换人能只照原文复述诉求。\n",
+    Content:     "## 反馈\n\n- [ ] 换人能只照原文复述诉求。\n",
 }
 ```
 
@@ -85,7 +85,7 @@ if err != nil {
 
 ### Criteria
 
-验收标准提取：从正文“验收”段的任务列表条目里取原文。
+验收标准提取：从正文“反馈”段的任务列表条目里取原文。
 
 ```go
 func Criteria(content string) []string
@@ -93,7 +93,7 @@ func Criteria(content string) []string
 func (s Solution) Criteria() []string
 ```
 
-行为与边界：只认 Markdown 任务列表条目（`- [ ] 原文` / `- [x] 原文`），顺序与正文一致；验收标准不单独存字段，所以标准改了原文，按旧原文落下的判定不再计数；无标准时返回空切片而非 `nil`；不解析别的 Markdown 结构。
+行为与边界：只认二级标题 `## 反馈` 所属章节里的 Markdown 任务列表条目（`- [ ] 原文` / `- [x] 原文` / `- [X] 原文`，列表符号支持 `-`、`*`、`+`，允许行首缩进），顺序与正文一致；章节从 `## 反馈` 标题行开始，到下一个同级或更高级标题（`#` 或 `##`）之前结束，`###` 等更深标题及其条目仍属于反馈段；只认标题文本为 `反馈` 的二级标题，`### 反馈` 不算，没有反馈章节时返回空切片；验收标准不单独存字段，所以标准改了原文，按旧原文落下的判定不再计数；不解析别的 Markdown 结构。
 
 错误：无，纯函数。
 
@@ -103,7 +103,7 @@ func (s Solution) Criteria() []string
 
 ```go
 const Domain = "consulting-management"
-const Version = "0.1.0"
+const Version = "0.1.1"
 ```
 
 行为与边界：`Domain` 是契约向量钉住的领域英文名，改它要五种语言一起改；`Version` 与本包 CHANGELOG 的版本条目对齐，版本各语言独立计版，不进契约。
