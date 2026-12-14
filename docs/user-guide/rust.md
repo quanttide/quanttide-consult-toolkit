@@ -133,7 +133,7 @@ CLI 收尾照通用步骤、跳过“包仓储”：显式依赖 `quanttide-cons
 分两层，别把应用适配器的问题算到标准库头上：
 
 - 第一层 Application Contract Tests，由 `quanttide-consult` 维护：`Target` 定位、五动词语义、仓储错误转换、`ApplicationError` 语义，正本在 `packages/rust/tests/application.rs`。
-- 第二层 Adapter Contract Tests，各应用自己跑：HTTP 状态码映射、数据读写一致性、仓储行为符合标准、错误不丢必要信息。
+- 第二层 Adapter Contract Tests，各应用自己跑：HTTP 状态码映射、数据读写一致性、仓储行为符合标准、错误不丢必要信息。qtcloud-consult 在 `tests/`（跨组件验收，聚合检出另跑与 qtconsult 的同数据输出对拍），qtconsult 在 `src/cli/tests/adapter.rs`（本地桩服务跑真实二进制）。
 
 两层都过，再加各自仓里的测试与本地栈。
 
