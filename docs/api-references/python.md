@@ -138,7 +138,7 @@ assert criteria_of(content) == ["第一条", "子列表", "第二条", "第三�
 
 ```python
 DOMAIN = "consulting-management"
-__version__ = "0.1.0-beta.1"
+__version__ = "0.1.0-alpha.1"
 ```
 
 行为与边界：`DOMAIN` 是契约向量钉住的领域英文名，改它要五种语言一起改；`__version__` 与 `pyproject.toml` 的 `version` 对齐，版本各语言独立计版，不进契约。
