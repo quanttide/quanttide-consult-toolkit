@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [v0.1.0] - 2026-12-14
+
+主仓首个正式版：五个语言包与文档站形成同一套 Solution Management SDK；Rust、Go、TypeScript、Dart 已有稳定发布，Python 停在 Domain 层。
+
+- 文档站发 `docs/v0.1.1`（标签 `docs/v0.1.1`）：Dart API 参考版本示例同步 `0.1.0`。
+- 新增 `STATUS.md`：记录各语言包、docs 与 contract 脚本的版本与现状。
 - Dart 包发布 `0.1.0`（标签 `dart/v0.1.0`）：首个稳定版，从 `0.1.0-alpha.2` 晋级，功能不变；Dart 成为第四个发布稳定版的语言包。
 - 契约向量并入 `scripts/contract.sh`，删除 `tests/contract/package.json`；领域名唯一正本收进脚本的 `contract_domain`，五语言契约测试改读脚本。
 - 新增文档站配置 `docs/myst.yml`、`docs/README.md` 与 `.github/workflows/deploy-docs.yml`（main 推送发布到 GitHub Pages），`toc` 按介绍、用户指南、开发指南、API 参考排序。

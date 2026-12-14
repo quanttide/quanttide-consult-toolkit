@@ -16,7 +16,7 @@
 
 新增语言包时在 `packages/{语言}/` 下独立发布，互不依赖。
 
-**实现状态**：五个包都已实现 `Solution` 模型（字段、校验与验收标准提取）；Rust、Go 与 TypeScript 已补 Application 层（仓储 Port、定位、应用操作与错误转换），其余语言待补。
+**实现状态**：五个包都已实现 `Solution` 模型（字段、校验与验收标准提取）；Rust、Go、TypeScript 与 Dart 已补 Application 层（仓储 Port、定位、应用操作与错误转换），Python 只有 Domain，待补。各 scope 的版本与发布状态见 [STATUS.md](STATUS.md)。
 
 ## 模型
 
@@ -44,9 +44,11 @@ quanttide-consult-toolkit/
 │   ├── typescript/       # TypeScript 包（quanttide-consult）
 │   ├── dart/             # Dart 包（quanttide_consult）
 │   └── go/               # Go 包（quanttide_consult）
+├── docs/                # MyST 文档站（介绍、用户指南、开发指南、API 参考）
 ├── scripts/contract.sh   # 五语言契约一致性（领域名唯一正本）
 ├── AGENTS.md
 ├── CHANGELOG.md
+├── STATUS.md            # 各 scope 状态快照
 └── README.md
 ```
 
