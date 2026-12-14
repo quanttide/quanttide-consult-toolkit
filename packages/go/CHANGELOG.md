@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.0-rc.1] - 2026-12-14
 
 - 新增 Application 层：`SolutionRepository` Port、`RepositoryError` / `ApplicationError`、`ConvertRepositoryError`、`Target` / `ParseTarget` 与 `Resolve` / `Create` / `Update` / `Delete` 操作，含契约测试。
 - `Validate` 失败返回 `*ValidationError`；新增 `ValidateForCreate`，允许新建时 `id` 为空，其余字段沿用同一套校验。

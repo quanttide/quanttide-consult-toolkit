@@ -13,7 +13,7 @@ func TestDomain(t *testing.T) {
 }
 
 func TestVersion(t *testing.T) {
-	if quanttide_consult.Version != "0.1.0-beta.1" {
+	if quanttide_consult.Version != "0.1.0-rc.1" {
 		t.Fatalf("包版本不符：%s", quanttide_consult.Version)
 	}
 }

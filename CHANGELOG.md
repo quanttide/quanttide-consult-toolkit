@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Go 包发布 `0.1.0-rc.1`（模块别名标签 `packages/go/v0.1.0-rc.1`，标签 `go/v0.1.0-rc.1`）：新增 Application 层（`SolutionRepository`、`RepositoryError` / `ApplicationError`、`Target` / `ParseTarget`、`Resolve` / `Create` / `Update` / `Delete` 与转换函数）与 `ValidateForCreate`，补契约测试与 API 参考。
 - Rust 包发布 `0.1.0-beta.1`（标签 `rust/v0.1.0-beta.1`）：新增 `Solution::validate_for_create`（新建允许空 id，其余同 `validate`），CLI 新建校验去掉占位 UUID；同步 API 参考、接入与开发指南。
 - Rust 包发布 `0.1.0-alpha.2`（标签 `rust/v0.1.0-alpha.2`）：补齐 `serde` 与 `cli` 两个 feature——`Solution` 报文序列化、`SolutionCommand` 五动词、`execute` 与三个渲染纯函数，两个 CLI 应用可直接消费共享入口。
 - 新增接入指南 `docs/user-guide/rust.md`：qtcloud-consult 与 qtconsult 如何接入标准库、HTTP 仓储如何公开、方案数据迁移与旧 `/solutions` 路由退役的六步顺序；开发指南与 API 参考同步迁移决策（`qtconsult` 方案管理迁到 qtcloud-consult 数据面，两处口径随迁移消解）。
