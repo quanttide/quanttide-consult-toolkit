@@ -79,6 +79,23 @@ class FakeRepository implements SolutionRepository {
   }
 }
 
+class ReadOnlyRepository implements SolutionQueryRepository {
+  ReadOnlyRepository(this.solutions);
+
+  final List<Solution> solutions;
+
+  @override
+  Future<List<Solution>> list({String? parent}) async => solutions;
+
+  @override
+  Future<Solution?> get(String id) async {
+    for (final item in solutions) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
+}
+
 void main() {
   group('错误类型与转换', () {
     test('仓储错误文案与字段', () {
@@ -152,6 +169,52 @@ void main() {
       final empty = parseTarget('');
       expect(empty.kind, TargetKind.name);
       expect(empty.value, '');
+    });
+  });
+
+  group('list', () {
+    test('列出方案并透传 parent 过滤', () async {
+      final top = solution();
+      final child = solution(
+        id: otherId,
+        name: 'software-engineering-collect',
+        parent: 'software-engineering',
+      );
+      final repo = FakeRepository()..solutions = [top, child];
+
+      expect(await list(repo), [top, child]);
+      expect(await list(repo, parent: 'software-engineering'), [child]);
+    });
+
+    test('只读查询 Port 可直接用于 list 与 resolve', () async {
+      final item = solution();
+      final repo = ReadOnlyRepository([item]);
+
+      expect(await list(repo), [item]);
+      expect(
+        await resolve(repo, const Target(TargetKind.id, solutionId)),
+        item,
+      );
+    });
+
+    test('仓储错误经 toApplicationError 转换，未知异常原样透传', () async {
+      final broken = FakeRepository()
+        ..listError = const RepositoryNotFoundError('x');
+      await expectLater(list(broken), throwsA(isA<NotFoundError>()));
+
+      final unavailable = FakeRepository()
+        ..listError = const RepositoryUnavailableError('超时');
+      await expectLater(list(unavailable), throwsA(isA<RepositoryFailure>()));
+
+      final unknown = StateError('boom');
+      final crashing = FakeRepository()..listError = unknown;
+      Object? caught;
+      try {
+        await list(crashing);
+      } catch (error) {
+        caught = error;
+      }
+      expect(caught, same(unknown));
     });
   });
 

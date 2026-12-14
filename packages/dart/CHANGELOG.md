@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.1.0-alpha.2] - 2026-12-14
+
+- 新增应用层列表操作 `list`；`resolve` 与 `list` 改为面向只读 `SolutionQueryRepository` Port，`SolutionRepository` 继承查询 Port 再补写动词，只读客户端不必实现写操作。
+- `Solution` 新增 `isChild` getter；许可统一为 CC BY 4.0。
+
 ## [0.1.0-alpha.1] - 2026-12-14
 
 - 新增 Application 层：`SolutionRepository` Port、`RepositoryError` / `ApplicationError`、`Target` / `parseTarget`、`resolve` / `create` / `update` / `delete` 与 `toApplicationError`。

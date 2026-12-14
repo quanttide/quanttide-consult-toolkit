@@ -65,6 +65,12 @@ class Solution {
     return row;
   }
 
+  /// 是否是子方案：`parent` 非空。
+  bool get isChild {
+    final p = parent;
+    return p != null && p.isNotEmpty;
+  }
+
   /// 必填字段与命名前缀是否齐备。
   bool get isValid {
     try {

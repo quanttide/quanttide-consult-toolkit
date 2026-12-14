@@ -33,6 +33,7 @@ void main() {
     );
 
     expect(item.isValid, isTrue);
+    expect(item.isChild, isTrue);
     expect(item.criteria, ['换人能只照手册跑通。']);
   });
 
@@ -46,7 +47,9 @@ void main() {
     );
 
     expect(top.parent, isNull);
+    expect(top.isChild, isFalse);
     expect(top.isValid, isTrue);
+    expect(solution(parent: '').isChild, isFalse);
   });
 
   test('校验必填字段、id 格式与命名前缀', () {

@@ -6,7 +6,7 @@
 
 ```yaml
 dependencies:
-  quanttide_consult: ^0.1.0-alpha.1
+  quanttide_consult: ^0.1.0-alpha.2
 ```
 
 ## 使用
@@ -30,9 +30,9 @@ void main() {
 }
 ```
 
-`validate()` 检查 `id` 为 UUID，`name`、`title`、`content` 非空，且子方案名以 `{parent}-` 开头；`validateForCreate()` 允许空 `id`；`criteria` / `criteriaOf` 从正文 `## 反馈` 章节的任务列表提取验收标准。`Solution.fromJson` / `toJson` 是对外报文形状。
+`validate()` 检查 `id` 为 UUID，`name`、`title`、`content` 非空，且子方案名以 `{parent}-` 开头；`validateForCreate()` 允许空 `id`；`criteria` / `criteriaOf` 从正文 `## 反馈` 章节的任务列表提取验收标准；`isChild` 判断是否为子方案；`Solution.fromJson` / `toJson` 是对外报文形状。
 
-Application 层通过 `SolutionRepository` Port 访问数据面，提供 `resolve`、`create`、`update`、`delete`、`parseTarget`、`toApplicationError`，以及封闭的 `RepositoryError` / `ApplicationError` 错误体系；完整契约见 [`docs/api-references/dart.md`](../../docs/api-references/dart.md)。
+Application 层通过 `SolutionQueryRepository` / `SolutionRepository` Port 访问数据面，提供 `list`、`resolve`、`create`、`update`、`delete`、`parseTarget`、`toApplicationError`，以及封闭的 `RepositoryError` / `ApplicationError` 错误体系；只读客户端只需实现查询 Port。完整契约见 [`docs/api-references/dart.md`](../../docs/api-references/dart.md)。
 
 ## 开发
 

@@ -12,6 +12,7 @@ SDK 提供的能力，按是否经 `SolutionRepository` Port 访问数据面分�
 | ValidateForCreate | Solution | void | 否 |
 | Criteria | String | `List<String>` | 否 |
 | ParseTarget | String | Target | 否 |
+| List | parent（可选） | `Future<List<Solution>>` | 是 |
 | Resolve | Target | `Future<Solution>` | 是 |
 | Create | Solution | `Future<Solution>` | 是 |
 | Update | ID + Solution | `Future<Solution>` | 是 |
@@ -46,6 +47,9 @@ class Solution {
     /* parent 为 null 时省略该字段 */
   }
 
+  /// 是否是子方案：`parent` 非空。
+  bool get isChild;
+
   final String id;
   final String name;
   final String? parent;
@@ -55,7 +59,7 @@ class Solution {
 }
 ```
 
-行为与边界：用 const 构造函数的具名参数构造，字段 `final` 不可变，不设 Builder——字段本身没有需要构造时维持的不变量，校验是独立一步；字段名就是报文形状；`toJson` 省略为 `null` 的 `parent`；`content` 是 Markdown 正文，按困境、原因、处方、反馈四段组织；`description` 构造时必填、允许空串；不负责校验，不负责生成 id。
+行为与边界：用 const 构造函数的具名参数构造，字段 `final` 不可变，不设 Builder——字段本身没有需要构造时维持的不变量，校验是独立一步；字段名就是报文形状；`toJson` 省略为 `null` 的 `parent`；`isChild` 在 `parent` 非空时为 `true`（`null` 或空串为 `false`）；`content` 是 Markdown 正文，按困境、原因、处方、反馈四段组织；`description` 构造时必填、允许空串；不负责校验，不负责生成 id。
 
 `fromJson` 是行为确定的边界适配器，吃 `jsonDecode` 的结果：
 
@@ -165,7 +169,7 @@ criteriaOf(content); // ['第一条', '子列表', '第二条', '第三条']
 
 ```dart
 const String domain = 'consulting-management';
-const String version = '0.1.0-alpha.1';
+const String version = '0.1.0-alpha.2';
 ```
 
 行为与边界：`domain` 是契约向量钉住的领域英文名，改它要五种语言一起改；`version` 与 `pubspec.yaml` 的 `version` 对齐，版本各语言独立计版，不进契约。
@@ -176,16 +180,26 @@ const String version = '0.1.0-alpha.1';
 
 ## Application
 
-操作定义与应用和领域之间的交互：纯逻辑不碰 HTTP、不碰存储。Dart 侧按语言习惯表达四点：访问数据面的操作返回 `Future`（Dart 的 HTTP 客户端天然异步）；错误用 `sealed class` 层级加具体子类，`on` / `switch` 判别类型——仓储实现抛 `RepositoryError` 子类，SDK 转成 `ApplicationError` 子类，非 `RepositoryError` 的未知异常原样透传；`delete` 不是保留字，应用操作直接导出 `delete`；库不设 `context` 参数，取消与超时由仓储实现按各自客户端处理。
+操作定义与应用和领域之间的交互：纯逻辑不碰 HTTP、不碰存储。Dart 侧按语言习惯表达五点：访问数据面的操作返回 `Future`（Dart 的 HTTP 客户端天然异步）；错误用 `sealed class` 层级加具体子类，`on` / `switch` 判别类型——仓储实现抛 `RepositoryError` 子类，SDK 转成 `ApplicationError` 子类，非 `RepositoryError` 的未知异常原样透传；读操作面向 `SolutionQueryRepository`，只读客户端只实现查询 Port，完整仓储实现带写动词的 `SolutionRepository`；`delete` 不是保留字，应用操作直接导出 `delete`；库不设 `context` 参数，取消与超时由仓储实现按各自客户端处理。
 
-### SolutionRepository
+### SolutionQueryRepository 与 SolutionRepository
 
-方案存取的 Port：库定义、应用实现、库调用，按 DDD 仓储模式模仿一个方案集合，只做存取、不掺业务规则。
+方案存取的 Port：库定义、应用实现、库调用，按 DDD 仓储模式模仿一个方案集合，只做存取、不掺业务规则。查询 Port 只含读动词，仓储 Port 继承查询 Port 再补写动词。
 
 ```dart
-abstract interface class SolutionRepository {
+abstract interface class SolutionQueryRepository {
   Future<List<Solution>> list({String? parent});
   Future<Solution?> get(String id);
+}
+
+abstract interface class SolutionRepository
+    implements SolutionQueryRepository {
+  @override
+  Future<List<Solution>> list({String? parent});
+
+  @override
+  Future<Solution?> get(String id);
+
   Future<Solution> create(Solution solution);
   Future<Solution> update(String id, Solution solution);
   Future<void> delete(String id);
@@ -348,12 +362,33 @@ Target parseTarget(String value);
 
 示例：`parseTarget('devops-engineering')` 得 `Target(TargetKind.name, 'devops-engineering')`；`parseTarget('75439bbd-6949-40b3-955c-c9ded90be30c')` 得 `Target(TargetKind.id, '75439bbd-6949-40b3-955c-c9ded90be30c')`。
 
+### list
+
+应用层的列表操作：经查询 Port 取方案清单，失败转成 `ApplicationError`。
+
+```dart
+Future<List<Solution>> list(
+  SolutionQueryRepository repository, {
+  String? parent,
+});
+```
+
+行为与边界：`parent` 为 `null` 或空串时不过滤，否则按 `parent` 精确过滤；排序沿用数据面返回顺序，SDK 不重排；依赖仓储取数、不自己访问存储，不做领域校验；仓储错误经 `toApplicationError` 转换后抛出，非 `RepositoryError` 的未知异常原样透传。
+
+错误：仓储透传（`RepositoryFailure`，或仓储的 `RepositoryNotFoundError` 转成 `NotFoundError`）；列表本身不产生 `AmbiguousError`。
+
+示例：
+
+```dart
+final solutions = await list(repo);
+```
+
 ### resolve
 
 应用层的定位操作：按 `Target` 查仓储，找到唯一一条方案或抛出分类错误。
 
 ```dart
-Future<Solution> resolve(SolutionRepository repository, Target target);
+Future<Solution> resolve(SolutionQueryRepository repository, Target target);
 ```
 
 行为与边界：`TargetKind.id` 走 `repository.get(target.value)`，得到 `null` 时抛 `NotFoundError(target.value)`，仓储错误经 `toApplicationError` 转换；`TargetKind.name` 走 `repository.list()`，按 `name` 精确过滤，零条 `NotFoundError`、一条返回该方案、多条 `AmbiguousError(name, count)`。按 name 定位当前走“列全部后在 SDK 内过滤”，是当前版本的简单定位策略，不是永久的数据访问约束；方案规模变大后可再扩展按 name 的查询接口，本期不预埋。依赖仓储取数、不自己访问存储，也不对找到的方案再做校验。

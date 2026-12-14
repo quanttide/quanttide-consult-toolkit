@@ -1,4 +1,4 @@
-/// 应用层操作：定位、新建、替换与删除。
+/// 应用层操作：列表、定位、新建、替换与删除。
 library;
 
 import '../solution.dart';
@@ -6,8 +6,19 @@ import 'error.dart';
 import 'repository.dart';
 import 'target.dart';
 
+/// 列方案：按 `parent` 过滤，失败经 `toApplicationError` 转成 `ApplicationError`。
+Future<List<Solution>> list(
+  SolutionQueryRepository repository, {
+  String? parent,
+}) {
+  return _throughRepository(() => repository.list(parent: parent));
+}
+
 /// 按 `Target` 查仓储，找到唯一一条方案或抛出分类错误。
-Future<Solution> resolve(SolutionRepository repository, Target target) async {
+Future<Solution> resolve(
+  SolutionQueryRepository repository,
+  Target target,
+) async {
   if (target.kind == TargetKind.id) {
     final solution = await _throughRepository(
       () => repository.get(target.value),
