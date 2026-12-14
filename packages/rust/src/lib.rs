@@ -1,10 +1,15 @@
 //! quanttide-consult Rust 库
 //!
-//! 咨询管理领域 Rust 语言工具包。
+//! 咨询管理领域 Rust 语言工具包，也是 Solution Management SDK。
+//! 契约见 docs/api-references/rust.md，设计见 docs/dev-guide/rust.md。
 
-pub mod solution;
+pub mod application;
+pub mod domain;
 
-pub use solution::{Solution, criteria};
+pub use application::{ApplicationError, RepositoryError, SolutionRepository, Target, resolve};
+pub use domain::criteria::criteria;
+pub use domain::solution::Solution;
+pub use domain::validate::ValidationError;
 
 /// 领域英文名
 pub const DOMAIN: &str = "consulting-management";

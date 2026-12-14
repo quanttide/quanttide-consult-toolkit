@@ -4,14 +4,19 @@
 
 ```
 packages/rust/
-├── AGENTS.md       # 本文件
-├── CHANGELOG.md    # 版本变更记录
-├── Cargo.toml      # Rust 包配置
-├── README.md       # 项目说明
+├── AGENTS.md        # 本文件
+├── CHANGELOG.md     # 版本变更记录
+├── Cargo.toml       # Rust 包配置
+├── README.md        # 项目说明
+├── ROADMAP.md       # 路线图
 ├── src/
-│   └── lib.rs      # 库入口
+│   ├── lib.rs       # 库入口与根路径再导出
+│   ├── domain/      # 领域层：solution、validate、criteria
+│   └── application/ # 应用层：repository、error、target、resolve
 └── tests/
-    └── package.rs  # 集成测试
+    ├── package.rs     # 包清单契约测试
+    ├── contract.rs    # 五语言契约向量测试
+    └── application.rs # 仓储与定位契约测试（内存仓储）
 ```
 
 ## 事实源

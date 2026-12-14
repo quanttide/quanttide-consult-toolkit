@@ -1,6 +1,6 @@
 # quanttide-consult Rust 库
 
-咨询管理领域 Rust 语言工具包。
+咨询管理领域 Rust 语言工具包，也是 Solution Management SDK：Domain 管模型与校验，Application 管存取 Port 与定位，CLI integration（feature `cli`，待实现）管命令与终端行为。契约与设计文档在仓库 `docs/` 下的 API 参考与开发指南。
 
 ## 安装
 
@@ -8,10 +8,12 @@
 
 ```toml
 [dependencies]
-quanttide-consult = "0.0.0"
+quanttide-consult = "0.1.0-beta.1"
 ```
 
 ## 使用
+
+领域模型：
 
 ```rust
 use quanttide_consult::{criteria, Solution};
@@ -30,6 +32,22 @@ criteria(&solution.content); // ["换人能只照手册跑通。"]
 ```
 
 `validate` 检查 `id` 为 UUID，`name`、`title`、`content` 非空，且子方案名以 `{parent}-` 开头；`criteria` 从正文任务列表提取验收标准。
+
+应用层——实现存取 Port，定位交给 SDK：
+
+```rust
+use quanttide_consult::{resolve, SolutionRepository, Target};
+
+impl SolutionRepository for ProviderSolutions {
+    fn list(&self, parent: Option<&str>) -> Result<Vec<Solution>, RepositoryError> { /* GET /solutions?parent= */ }
+    fn get(&self, id: &str) -> Result<Option<Solution>, RepositoryError> { /* 404 回 Ok(None) */ }
+    // create / update / delete 同构
+}
+
+let solution = resolve(&repo, &Target::parse("devops-engineering"))?;
+```
+
+`Target` 只分类（UUID 形状按 id，其余按 name），`resolve` 查仓储：查不到回 `NotFound`，撞名回 `Ambiguous`，查到返回方案。
 
 ## 测试
 
