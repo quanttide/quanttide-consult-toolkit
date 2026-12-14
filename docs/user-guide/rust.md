@@ -119,6 +119,8 @@ CLI 收尾照通用步骤、跳过“包仓储”：显式依赖 `quanttide-cons
 - 退役：旧 `/solutions` 四支在新客户端验收通过后再删，先留着回退。
 - 对账：对象数一致，逐条 `name`、`title`、`description`、`content` 对拍，新端点抽样回读渲染。
 
+迁移工具在 qtconsult 仓 `scripts/migrate_solutions.py`：读旧端点（或 `--old-dir` 本地导出目录，跳过 `claims/`）→ 逐条 `POST` 新数据面 → 写 `legacy_name → id` 映射文件 → 回读逐字段对账；支持 `--dry-run`，重跑对已存在且字段一致的同名方案幂等复用。
+
 执行顺序：
 
 1. qtcloud-consult 暴露 Library API。
