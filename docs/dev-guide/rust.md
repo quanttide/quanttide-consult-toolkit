@@ -182,6 +182,6 @@ feature 为 `cli` 时可用，才引入 clap：
 
 ## 落地顺序
 
-库侧三层已随 `rust/v0.1.0-beta.1` 发布：Domain（含 `serde`）、Application、CLI integration（`cli` feature：`SolutionCommand` / `execute` / 渲染 / 退出码）。
+库侧三层已随 `rust/v0.1.0` 发布：Domain（含 `serde`）、Application、CLI integration（`cli` feature：`SolutionCommand` / `execute` / 渲染 / 退出码）。
 
 应用侧按[接入指南](../user-guide/rust.md)的六步走：qtcloud-consult 暴露库 API → qtconsult 导出并迁移旧 `/solutions` 数据 → qtcloud-consult 数据面接管读写 → qtconsult CLI 换共享仓储 → 旧路由退役 → 契约测试与本地栈验收；两个应用的报文 DTO、命令子树与渲染已随 `cli` / `serde` feature 收薄。

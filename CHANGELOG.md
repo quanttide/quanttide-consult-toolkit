@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Go 包发布 `0.1.0`（标签 `go/v0.1.0`，模块别名标签 `packages/go/v0.1.0`）：首个稳定版，从 `0.1.0-rc.1` 晋级，功能不变。
+- Rust 包发布 `0.1.0`（crates.io，标签 `rust/v0.1.0`）：首个稳定版，从 `0.1.0-beta.1` 晋级，功能不变。
 - Go 包发布 `0.1.0-rc.1`（模块别名标签 `packages/go/v0.1.0-rc.1`，标签 `go/v0.1.0-rc.1`）：新增 Application 层（`SolutionRepository`、`RepositoryError` / `ApplicationError`、`Target` / `ParseTarget`、`Resolve` / `Create` / `Update` / `Delete` 与转换函数）与 `ValidateForCreate`，补契约测试与 API 参考。
 - Rust 包发布 `0.1.0-beta.1`（标签 `rust/v0.1.0-beta.1`）：新增 `Solution::validate_for_create`（新建允许空 id，其余同 `validate`），CLI 新建校验去掉占位 UUID；同步 API 参考、接入与开发指南。
 - Rust 包发布 `0.1.0-alpha.2`（标签 `rust/v0.1.0-alpha.2`）：补齐 `serde` 与 `cli` 两个 feature——`Solution` 报文序列化、`SolutionCommand` 五动词、`execute` 与三个渲染纯函数，两个 CLI 应用可直接消费共享入口。
