@@ -99,15 +99,9 @@ fn run(
     }
 }
 
-/// 新建前校验：无 id 的输入由服务端生成 id，先把 id 补成合法 UUID 再走同一套领域校验。
+/// 新建前校验：无 id 的输入由服务端生成 id，其余按同一套领域规则。
 fn validate_new(solution: &Solution) -> Result<(), CliError> {
-    if solution.id.is_empty() {
-        let mut probe = solution.clone();
-        probe.id = "00000000-0000-4000-8000-000000000000".to_string();
-        probe.validate().map_err(validation_error)
-    } else {
-        solution.validate().map_err(validation_error)
-    }
+    solution.validate_for_create().map_err(validation_error)
 }
 
 /// 替换前按目标 id 对齐：文件 id 与目标一致才更新，不一致回校验错，缺 id 补目标 id。

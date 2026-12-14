@@ -4,7 +4,7 @@
 
 ```toml
 [dependencies]
-quanttide-consult = { version = "0.1.0-alpha.2", features = ["serde", "cli"] }
+quanttide-consult = { version = "0.1.0-beta.1", features = ["serde", "cli"] }
 ```
 
 接入后，qtcloud-consult 与 qtconsult 共用同一套方案模型、存取契约、定位行为与错误语义。逐条契约见 [API 参考](../api-references/rust.md)，设计取舍见[开发指南](../dev-guide/rust.md)。
@@ -118,4 +118,4 @@ CLI 收尾照通用步骤、跳过“包仓储”：显式依赖 `quanttide-cons
 
 ## 库侧已交付
 
-`serde` 与 `cli` 两个 feature 已随 `rust/v0.1.0-alpha.2` 发布：两个应用的报文 DTO、solution 子树、定位、渲染与退出码已统一收编到标准库，qtcloud-consult 的仓储库是两个应用唯一的 HTTP 实现。
+`serde` 与 `cli` 两个 feature 已随 `rust/v0.1.0-beta.1` 发布：两个应用的报文 DTO、solution 子树、定位、渲染与退出码已统一收编到标准库，qtcloud-consult 的仓储库是两个应用唯一的 HTTP 实现。

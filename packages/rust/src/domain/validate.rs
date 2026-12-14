@@ -21,6 +21,18 @@ impl Solution {
         if !is_uuid(&self.id) {
             return Err(ValidationError("id must be a UUID"));
         }
+        self.validate_fields()
+    }
+
+    /// 新建前校验：id 可为空（缺省由存储端生成），非空时必须是 UUID，其余字段同 `validate`。
+    pub fn validate_for_create(&self) -> Result<(), ValidationError> {
+        if !self.id.is_empty() && !is_uuid(&self.id) {
+            return Err(ValidationError("id must be a UUID"));
+        }
+        self.validate_fields()
+    }
+
+    fn validate_fields(&self) -> Result<(), ValidationError> {
         if self.name.is_empty() {
             return Err(ValidationError("name is required"));
         }
@@ -106,6 +118,30 @@ mod tests {
                 .with_parent("devops-engineering")
                 .validate(),
             Err(ValidationError("name must start with parent + \"-\""))
+        );
+    }
+
+    #[test]
+    fn validate_for_create_allows_missing_id_and_checks_other_rules() {
+        let top = Solution::new("", "vibe-coding", "AI 编程", "", "## 方案\n");
+        assert_eq!(top.validate_for_create(), Ok(()));
+
+        let mut with_id = top.clone();
+        with_id.id = ID.to_string();
+        assert_eq!(with_id.validate_for_create(), Ok(()));
+
+        let mut bad_id = top.clone();
+        bad_id.id = "not-a-uuid".to_string();
+        assert_eq!(
+            bad_id.validate_for_create(),
+            Err(ValidationError("id must be a UUID"))
+        );
+
+        let mut missing_title = top.clone();
+        missing_title.title.clear();
+        assert_eq!(
+            missing_title.validate_for_create(),
+            Err(ValidationError("title is required"))
         );
     }
 

@@ -1,33 +1,33 @@
 # Rust 库 API 参考
 
-`quanttide-consult` 是咨询管理标准库的 Rust 包，也是 Solution Management SDK：公共 API 按依赖方向分三块——Domain、Application、CLI integration，前两层不碰 clap，`cli` 是 feature。使用方式一句话：应用实现 `SolutionRepository` 这个 Port，把自己的命令树挂上 `SolutionCommand`，调 `execute` 拿退出码。条目挂在 `domain` 与 `application` 模块下，常用项在根路径再导出（`quanttide_consult::Solution`、`quanttide_consult::resolve` 等）。设计依据见[开发指南](../dev-guide/rust.md)，本文件是契约表述。
+## 操作契约
 
-## 总览
+SDK 提供的能力，按是否经 `SolutionRepository` Port 访问数据面分两类。这里的“访问数据面”都经过 Port，库本身不连存储；写操作由 `cli` feature 的 `execute` 编排。
 
-| **层** | **模块** | **启用** | **状态** |
+| **操作** | **输入** | **输出** | **是否访问数据面** |
 |:--|:--|:--|:--|
-| Domain | `domain` | 默认 | 已实现；`serde` feature 提供报文序列化 |
-| Application | `application` | 默认 | 已实现，含契约测试 |
-| CLI integration | `cli` | feature `cli` | 已实现，含契约测试 |
-
-## 每条 API 怎么写
-
-逐条说明统一五段：一句定位、签名、行为与边界、错误、示例。“行为与边界”回答五个问题：解决什么问题、调用者要提供什么、保证什么行为、不负责什么、失败时发生什么。示例用仓库里真实的方案名，不造数据。
+| Validate | Solution | Result<(), ValidationError> | 否 |
+| ValidateForCreate | Solution | Result<(), ValidationError> | 否 |
+| Criteria | Content | Vec<&str> | 否 |
+| ParseTarget | string | Target | 否 |
+| Resolve | Target | Result<Solution, ApplicationError> | 是 |
+| Create | Solution | Result<Solution, ApplicationError> | 是 |
+| Update | ID + Solution | Result<Solution, ApplicationError> | 是 |
+| Delete | ID | Result<(), ApplicationError> | 是 |
 
 ## Domain
 
-数据模型、校验与领域规则；字段与校验的正本在 `docs/specification/solutions`，本文只写 Rust 侧的表达。
+数据模型、校验与领域规则；字段与校验的正本在 `docs/specification/solutions`，本文只写 Rust 侧表达。
 
-- `Solution`：结构体与构造。已实现。
-- `validate`：必填、UUID、子方案前缀，失败回 `ValidationError`。已实现。
-- `ValidationError`：领域校验失败的类型，`validate` 的错误载体。已实现。
-- `criteria`：验收标准提取。已实现。
-- `DOMAIN`、`VERSION`：常量。已实现。
-- `serde` feature：序列化形状与 `parent` 的省略规则。已实现：字段与报文同口径；`parent` 为 `None` 时省略，空串归为 `None`；缺省字段按空值处理。
+- `Solution`：结构体与构造。
+- `validate`、`validate_for_create` 与 `ValidationError`：必填、UUID、子方案前缀校验，失败回 `ValidationError`；`validate_for_create` 允许新建时 `id` 为空，其余规则相同。
+- `criteria`：验收标准提取。
+- `DOMAIN`、`VERSION`：常量。
+- `serde` feature：字段与报文同口径；`parent` 为 `None` 时省略，空串归 `None`；缺省字段按空值处理。
 
 ## Application
 
-操作定义与应用和领域之间的交互，纯逻辑不碰 HTTP，全同步——两个调用方都是阻塞式 CLI，一次一进程，不引 async。
+操作定义与应用和领域之间的交互，纯逻辑不碰 HTTP，全同步——两个调用方都是阻塞式 CLI，不引 async。
 
 ### SolutionRepository
 
@@ -123,7 +123,7 @@ pub fn resolve(
 ) -> Result<Solution, ApplicationError>
 ```
 
-行为与边界：`parse` 的 UUID 形状规则来自领域规范（8-4-4-4-12 位十六进制），与 `validate` 共用同一份实现，不引入 uuid 依赖；`resolve` 的规则：`Id` 按 id 查，`Ok(None)` 回 `NotFound`；`Name` 列清单按 name 过滤，零条 `NotFound`、一条成功、多条 `Ambiguous`。两个工具从此共享同一套定位行为。
+行为与边界：`parse` 的 UUID 形状规则来自领域规范（8-4-4-4-12 位十六进制），与 `validate` 共用同一份实现，不引入 uuid 依赖；`resolve` 的规则：`Id` 按 id 查，`Ok(None)` 回 `NotFound`；`Name` 列清单按 name 过滤，零条 `NotFound`、一条成功、多条 `Ambiguous`。两个工具共享同一套定位行为。
 
 错误：`NotFound` 与 `Ambiguous` 由定位产生，仓储透传错误包在 `Repository`。
 
@@ -131,7 +131,7 @@ pub fn resolve(
 
 ## CLI integration
 
-feature 为 `cli` 时可用，才引入 clap。命令树归应用，形状归 SDK。
+`cli` feature 下可用，才引入 clap。命令树归应用，形状归 SDK。
 
 ### SolutionCommand
 
@@ -157,7 +157,7 @@ pub enum SolutionCommand {
 }
 ```
 
-行为与边界：文件入参统一为位置参数（qtconsult 的 `-f` 已在接入时改为位置参数，破坏性变更标 `!`）；全局参数与凭据获取是应用的事，不进这个枚举；帮助文案由 SDK 维护。
+行为与边界：文件入参统一为位置参数；全局参数与凭据获取是应用的事，不进这个枚举；帮助文案由 SDK 维护。
 
 错误：解析与用法错误由 clap 自管。
 
@@ -175,7 +175,7 @@ pub fn execute(
 ) -> ExitCode
 ```
 
-行为与边界：`source` 是清单计数行里的数据面标识（应用传入自己的基址）；List 按 name 排序并渲染清单，空清单给空态文案；Create 与 Update 先读文件、反序列化成 `Solution`、过 Domain 校验，不过不发请求；Update 的 id 规则——目标 id 与文件 id 一致才更新，不一致回 `Validation` 不静默覆盖，文件缺 id 由 SDK 补目标 id（Create 的 id 可为空，由存储端生成）；Get、Update、Delete 先 `resolve` 目标；输出走渲染函数打到标准输出；错误打到标准错误并按映射表定退出码；凭据已在应用传入的仓储实现里，`execute` 不取令牌。文件读取是输入适配，不进 Application。
+行为与边界：`source` 是清单计数行里的数据面标识（应用传入自己的基址）；List 按 name 排序并渲染清单，空清单给空态文案；Create 与 Update 先读文件、反序列化成 `Solution`、过 Domain 校验，不过不发请求（Create 走 `validate_for_create`，id 可为空由存储端生成；Update 走 `validate`）；Update 的 id 规则——目标 id 与文件 id 一致才更新，不一致回 `Validation` 不静默覆盖，文件缺 id 由 SDK 补目标 id；Get、Update、Delete 先 `resolve` 目标；输出走渲染函数打到标准输出；错误打到标准错误并按映射表定退出码；凭据已在应用传入的仓储实现里，`execute` 不取令牌。文件读取是输入适配，不进 Application。
 
 错误：ApplicationError 是 Application 层唯一的错误类型；输入错误（读文件、JSON 不合法）由 CLI 自行处理，两路汇进同一张退出码映射。
 

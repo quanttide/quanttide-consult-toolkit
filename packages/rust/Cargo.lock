@@ -139,7 +139,7 @@ dependencies = [
 
 [[package]]
 name = "quanttide-consult"
-version = "0.1.0-alpha.2"
+version = "0.1.0-beta.1"
 dependencies = [
  "clap",
  "serde",

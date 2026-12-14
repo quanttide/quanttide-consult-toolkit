@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.0-beta.1]
+
+- 新增 `Solution::validate_for_create`：新建时 `id` 可为空，其余字段沿用 `validate` 同一套规则；CLI 的 create 校验改走它，不再补占位 UUID。
+
 ## [0.1.0-alpha.2]
 
 - 新增 `serde` feature：`Solution` 支持报文序列化与反序列化，`parent` 缺省省略、空串归为 `None`，缺省字段按空值处理。
