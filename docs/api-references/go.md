@@ -7,6 +7,7 @@ SDK 提供的能力，按是否经 `SolutionRepository` Port 访问数据面分�
 | **操作** | **输入** | **输出** | **是否访问数据面** |
 |:--|:--|:--|:--|
 | Validate | Solution | error | 否 |
+| ValidateForCreate | Solution | error | 否 |
 | Criteria | Content | []string | 否 |
 | ParseTarget | string | Target | 否 |
 | Resolve | Target | Solution / error | 是 |
@@ -50,9 +51,9 @@ solution := quanttide_consult.Solution{
 }
 ```
 
-### Validate 与 ValidationError
+### Validate、ValidateForCreate 与 ValidationError
 
-领域校验：必填、UUID 与子方案命名前缀；失败载体是 `ValidationError`。
+领域校验：必填、UUID 与子方案命名前缀；失败载体是 `ValidationError`。`Validate` 校验已存在的方案，`ValidateForCreate` 校验新建输入（允许缺失 `ID`，由存储端生成）。
 
 ```go
 type ValidationError struct {
@@ -62,11 +63,13 @@ type ValidationError struct {
 func (e *ValidationError) Error() string
 
 func (s Solution) Validate() error
+
+func (s Solution) ValidateForCreate() error
 ```
 
-行为与边界：检查 `ID` 必填且为 UUID、`Name` / `Title` / `Content` 非空、`Parent` 非空时 `Name` 必须以 `{parent}-` 开头；UUID 形状规则（8-4-4-4-12 位十六进制）与 `ParseTarget` 共用同一份实现；失败时返回 `*ValidationError`，成功返回 `nil`；不检查名称唯一性，不访问仓储——唯一性由数据面裁判。
+行为与边界：`Validate` 检查 `ID` 必填且为 UUID、`Name` / `Title` / `Content` 非空、`Parent` 非空时 `Name` 必须以 `{parent}-` 开头；`ValidateForCreate` 与它共用同一套字段校验，只放宽 `ID`——`ID` 为空视为合法（交给存储端生成），`ID` 非空时同样必须是 UUID；不虚构占位 id。UUID 形状规则（8-4-4-4-12 位十六进制）与 `ParseTarget` 共用同一份实现；失败时返回 `*ValidationError`，成功返回 `nil`；不检查名称唯一性，不访问仓储——唯一性由数据面裁判。
 
-错误：`*ValidationError`，文案与校验规则一一对应：`id is required`、`id must be a UUID`、`name is required`、`title is required`、`content is required`、`name must start with parent + "-"`。
+错误：`*ValidationError`，文案与校验规则一一对应：`id is required`、`id must be a UUID`、`name is required`、`title is required`、`content is required`、`name must start with parent + "-"`；`ValidateForCreate` 不产生 `id is required`，`ID` 非空但不是 UUID 时仍报 `id must be a UUID`。
 
 示例：
 
@@ -127,7 +130,7 @@ type SolutionRepository interface {
 }
 ```
 
-行为与边界：`List` 的查询条件现只有 `parent` 精确过滤，空串表示不过滤；`Get` 按 id 取，不存在回 `(nil, nil)`，其余错误照报，“读不到”不伪装成“没有”；`Create` 的方案 `ID` 可空，缺省由存储端生成；`Update` 是替换语义——不执行字段合并，不执行局部更新，不隐式保留请求中缺失的字段，替换后的对象必须满足完整领域规范，id 以入参为准；`Delete` 只删这一条。`ctx` 只用于取消与超时，实现原样传给下游 I/O，不做业务判断。输入校验由 SDK 的应用操作（`Create` / `Update`）在调用仓储前完成，实现里不要重做一遍，也不要把业务规则写进实现。
+行为与边界：`List` 的查询条件现只有 `parent` 精确过滤，空串表示不过滤；`Get` 按 id 取，不存在回 `(nil, nil)`，其余错误照报，“读不到”不伪装成“没有”；`Create` 的方案 `ID` 可空，缺省由存储端生成；`Update` 是替换语义——不执行字段合并，不执行局部更新，不隐式保留请求中缺失的字段，替换后的对象必须满足完整领域规范，id 以入参为准；`Delete` 只删这一条。`ctx` 只用于取消与超时，实现原样传给下游 I/O，不做业务判断。输入校验由 SDK 的应用操作（`Create` / `Update`）在调用仓储前完成，实现里不要重做一遍，也不要把业务规则写进实现；反过来，`Create` 与 `Update` 必须返回权威数据面写入后的完整对象（含服务端生成的 id、默认字段与规范化结果），实现对该结果负责，SDK 不重复校验。
 
 错误：三种仓储错误见下节；返回类型是封口接口 `RepositoryError`，实现方只能回这三种。
 
@@ -292,7 +295,7 @@ func Create(
 ) (Solution, ApplicationError)
 ```
 
-行为与边界：新建输入的校验不是简单调用 `Solution.Validate()`——`ID` 为空时先补一个合法 UUID 占位（`00000000-0000-4000-8000-000000000000`）再跑同一套领域校验，`ID` 非空时必须通过完整 `Validate`；校验不过回 `ValidationFailure`，不发请求；校验通过后调 `repository.Create(ctx, solution)`，仓储错误经 `ConvertRepositoryError` 透传；返回仓储返回的完整 `Solution`（带服务端生成的 id），SDK 不对返回值再校验，也不自行生成 id。
+行为与边界：新建输入走 `ValidateForCreate()`——`ID` 可为空（由存储端生成），`ID` 非空时必须为 UUID，其余字段按完整领域规范校验；校验不过回 `ValidationFailure`，不发请求；校验通过后调 `repository.Create(ctx, solution)`，仓储错误经 `ConvertRepositoryError` 透传；返回仓储返回的完整 `Solution`（带服务端生成的 id），返回值符合权威数据面契约由 Repository 实现负责，SDK 不对返回值再校验，也不自行生成 id。
 
 错误：`ValidationFailure` 与仓储透传（`RepositoryFailure`）。
 
@@ -322,7 +325,7 @@ func Update(
 ) (Solution, ApplicationError)
 ```
 
-行为与边界：SDK 先把 `solution.ID` 覆盖成 `id`（不因入参里的 id 与目标不同而报错），再做完整领域校验；校验不过回 `ValidationFailure`，不发请求；通过后调 `repository.Update(ctx, id, solution)`，仓储错误透传；替换语义为整条替换——不合并字段、不局部更新、不隐式保留缺失字段；返回仓储结果，不重复校验。
+行为与边界：SDK 先把 `solution.ID` 覆盖成 `id`（不因入参里的 id 与目标不同而报错），再做完整领域校验；校验不过回 `ValidationFailure`，不发请求；通过后调 `repository.Update(ctx, id, solution)`，仓储错误透传；替换语义为整条替换——不合并字段、不局部更新、不隐式保留缺失字段；返回仓储结果，返回值以权威数据面为准，不重复校验。
 
 错误：`ValidationFailure` 与仓储透传（`RepositoryFailure`）。
 

@@ -30,6 +30,20 @@ solution.Criteria() // ["换人能只照手册跑通。"]
 
 `Validate` 检查 `id` 为 UUID，`name`、`title`、`content` 非空，且子方案名以 `{parent}-` 开头；`Criteria` 从正文任务列表提取验收标准。
 
+## Application 层
+
+应用实现 `SolutionRepository` Port 后，用共享操作完成定位、校验与写入：
+
+```go
+solution, err := quanttide_consult.Create(ctx, repo, quanttide_consult.Solution{
+	Name:    "vibe-coding",
+	Title:   "AI 编程",
+	Content: "## 方案\n",
+})
+```
+
+契约见 [API 参考](../../docs/api-references/go.md)。
+
 ## 开发
 
 ```bash
