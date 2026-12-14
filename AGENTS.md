@@ -20,7 +20,7 @@ quanttide-consult-toolkit/
 
 ## 契约
 
-`tests/contract/package.json` 钉住五个语言包共同的领域名与版本；各语言在 `test/`（Go 在 `pkg/`）下有读该向量的契约测试。**改版本或领域名时清单与向量一起改**，`contract.sh` 会把漏改的挑出来。
+`tests/contract/package.json` 钉住五个语言包共同的领域名；各语言在 `test/`（Go 在 `pkg/`）下有读该向量的契约测试。**改领域名时清单与向量一起改**，`contract.sh` 会把漏改的挑出来。版本各语言独立计版，不进契约。
 
 契约测试读向量的路径按各语言的工作目录写（`cargo test` / `dart test` 的工作目录是包根，`go test` 是包目录），移动向量位置时五个测试一起改。
 

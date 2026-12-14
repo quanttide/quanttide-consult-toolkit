@@ -1,6 +1,6 @@
 use std::fs;
 
-use quanttide_consult::{DOMAIN, VERSION};
+use quanttide_consult::DOMAIN;
 
 #[test]
 fn contract_matches_vector() {
@@ -10,5 +10,4 @@ fn contract_matches_vector() {
     let vector: serde_json::Value = serde_json::from_str(&raw).expect("契约向量应是合法 JSON");
 
     assert_eq!(DOMAIN, vector["domain"].as_str().unwrap());
-    assert_eq!(VERSION, vector["version"].as_str().unwrap());
 }

@@ -53,14 +53,14 @@ quanttide-consult-toolkit/
 
 ## 契约
 
-[`tests/contract/package.json`](tests/contract/package.json) 是五语言共用的唯一正本，钉住领域名与版本；各语言的契约测试读同一份向量，`scripts/contract.sh` 再把五个清单与常量同向量对一遍。
+[`tests/contract/package.json`](tests/contract/package.json) 是五语言共用的唯一正本，钉住领域名；各语言的契约测试读同一份向量，`scripts/contract.sh` 再把五个清单与常量同向量对一遍。版本各语言独立计版，不进契约。
 
 ```bash
 sh scripts/contract.sh            # 只查五语言与向量是否一致
 sh scripts/contract.sh rust       # 再跑该语言的契约测试（python|rust|typescript|dart|go）
 ```
 
-改版本号时四处一起改：`pyproject.toml`、`Cargo.toml`、`package.json`、`pubspec.yaml`，以及 Go 的 `pkg/package.go`——`contract.sh` 会把不一致的挑出来。
+版本各语言独立计版：`pyproject.toml`、`Cargo.toml`、`package.json`、`pubspec.yaml` 与 Go 的 `pkg/package.go` 各自是本语言版本的事实源，`contract.sh` 不对表版本。
 
 ## 发布自动化
 

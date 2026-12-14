@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- 契约只钉领域名：`contract.sh`、五语言契约测试与向量去掉版本对表，版本各语言独立计版。
 - Rust 包按 SDK 分层：新增 `application` 层（`SolutionRepository` Port、`RepositoryError` / `ApplicationError`、`Target` 定位与 `resolve`），`Solution` 移入 `domain` 模块（根路径再导出保留），`validate` 改回 `ValidationError`；契约与内存仓储测试见 `packages/rust/tests/application.rs`，契约表述见 `docs/api-references/rust.md`，设计结论见 `docs/dev-guide/rust.md`。
 - Go 包发布 `0.1.0-beta.1`（模块别名标签 `packages/go/v0.1.0-beta.1`）：`Solution` 与验收标准提取首次以 Go 模块形式对外可取。
 - 五语言清单与契约向量同步对齐 `0.1.0-beta.1`；本次只发布 Go。

@@ -9,8 +9,7 @@ import (
 )
 
 type contractVector struct {
-	Domain  string `json:"domain"`
-	Version string `json:"version"`
+	Domain string `json:"domain"`
 }
 
 func TestContractMatchesVector(t *testing.T) {
@@ -26,8 +25,5 @@ func TestContractMatchesVector(t *testing.T) {
 
 	if quanttide_consult.Domain != vector.Domain {
 		t.Fatalf("领域名与向量不一致：%s / %s", quanttide_consult.Domain, vector.Domain)
-	}
-	if quanttide_consult.Version != vector.Version {
-		t.Fatalf("版本与向量不一致：%s / %s", quanttide_consult.Version, vector.Version)
 	}
 }
