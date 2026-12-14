@@ -4,7 +4,7 @@
 
 定位在本版设计里推进了一步：Rust 包按 Solution Management SDK 走，公共 API 分 Domain、Application、CLI integration 三块；其余四个语言包仍是纯模型包。两个命令行工具怎么通过本包约束成同一套 API 风格，依据见下；契约的逐条表述见 [`docs/api-references/rust.md`](../api-references/rust.md)。
 
-## 两个命令行工具的现状
+## 迁移前的两个命令行工具
 
 两者分属聚合仓 `apps/` 下的两个独立仓库，各有自己的 Cargo 包与 lockfile，都读写 provider 的 `/solutions`，风格已经分岔：
 
@@ -20,6 +20,8 @@
 | 模型 | CLI 不解析；provider 挂 `quanttide-tech-toolkit` 的四字段 `ConsultSolution` | 本地 serde `Solution` 副本，与标准库重复 |
 
 qtconsult 的 CLI 只有 `[[bin]]` 没有 lib，命令树没法被测试引用；qtcloud-consult 有 lib，但 `Solution`、错误与排版都是本地实现。
+
+迁移后两个工具共用标准库的模型、仓储契约、定位与错误语义；qtconsult 的 `solution` 直接复用 qtcloud-consult 的 HTTP 仓储，方案数据面从 qtconsult provider 迁到 qtcloud-consult。执行步骤见[接入指南](../user-guide/rust.md)。
 
 ## 设计方法：从调用侧反推
 
@@ -138,9 +140,9 @@ feature 为 `cli` 时可用，才引入 clap：
 ## 取舍
 
 - 命令树归应用，形状归 SDK：应用 `#[command(flatten)]` 挂 `SolutionCommand`，保留 clap derive；想改形状只能改本包。
-- 不做动词子集机制：五动词是终态，qtconsult provider 补 `POST` 后两个工具全齐；接入前工具 B 的 `solution` 暂不换，help 里不会出现跑不通的命令。
+- 不做动词子集机制：五动词是终态，qtconsult 复用 qtcloud-consult 数据面后两个工具全齐，旧 provider 不用补 `POST`。
 - 仓储只做存取：`SolutionRepository` 不掺业务规则，校验住 Domain、定位住 Application、退出码住 CLI。
-- 环境变量键名是约定不是 API：前缀应用自定，后缀（`PROVIDER_URL`、`AUTH_URL`、`TOKEN`）写进文档。
+- 环境变量键名是约定不是 API：共享数据面地址用 `QTCLOUD_CONSULT_PROVIDER_URL` / `QTCLOUD_CONSULT_AUTH_URL`，应用自有凭据（如 qtconsult 的 `QTCONSULT_TOKEN`）由应用自定，写进文档。
 
 ## 约束怎么生效
 
@@ -152,40 +154,34 @@ feature 为 `cli` 时可用，才引入 clap：
 
 两个独立 CLI 应用，只需要实现 `SolutionRepository`、定义自己的全局参数与命令树、调用 `execute`，就能获得一致的方案管理能力；定位、错误转换、输出渲染与退出码映射都由本包交付，不要求各应用自己实现一遍。
 
-## 两处口径要先定
+## 两处口径随迁移消解
 
 ### update 会不会新建
 
-背景：qtconsult 已把 `put` 改名 `update`、补上 `delete`，动词面只差 `create`；但 provider 的 `PUT /solutions/{name}` 仍是整体写入，有则替、无则建（`store.SaveSolution` 建或覆盖，恒回 200），e2e 06 的第 3 项就是“真 token PUT 新方案 → 200”。qtcloud-consult 的 `update` 只替换已存在的，新建走 `POST`（同 id 回 409）。仓储的 `update` 契约只能签替换语义，工具 B 现在实现它就得撒谎。
+背景：qtconsult 旧 provider 的 `PUT /solutions/{name}` 是整体写入、有则替无则建，与 qtcloud-consult 的 `POST` 新建 / `PUT` 只替换不同。仓储契约签替换语义，旧 provider 的 upsert 对不上。
 
-选项：一是 qtconsult provider 补 `POST /solutions`，`create` 上线，`PUT` 收窄为只更新（不存在回 404）；二是承认 `update` 就是 upsert，仓储契约改成整体写入，qtcloud-consult 删掉 `create`；三是维持同名不同义，工具 B 的 `update` 不接共享入口。
+选项：一是旧 provider 补 `POST`、`PUT` 收窄为只更新；二是承认 `update` 是 upsert、删掉 `create`；三是维持同名不同义、不接共享入口。
 
-影响：选项一动现役接口，“借 PUT 新建”要改走 `POST`，e2e 06 与 CLI 各改一处，改动面最大但语义干净；选项二丢掉 409 冲突保护，同名静默覆盖；选项三 `update` 的形状与错误两边不一致，风格目标打折。
-
-建议选项一：qtconsult 还在 alpha，`POST` 是新增不是改行为，`PUT` 收窄只动“借 PUT 新建”这一条路。
+决定：不修旧 provider。方案管理整体迁到 qtcloud-consult 数据面，qtconsult 复用其 `POST` / `PUT` 与仓储实现，upsert 语义随旧路由退役一起消失。
 
 ### 模型字段口径
 
-背景：两个 provider 挂了两个工具包——qtconsult 挂 `quanttide-tech-toolkit` 的 `ConsultSolution`，四字段（`name`、`title`、`description`、`content`，无 `id`、无 `parent`）；qtcloud-consult 挂本仓 `quanttide-consult-toolkit` 的 `Solution`，六字段、`id` 是服务端生成的 UUID。领域模型活了两处，本身违反单一事实源；`docs/specification/solutions` 要求 `id` 必填 UUID，而仓储与定位都以 `id` 为键，工具 B 的数据现在没有 `id`。
+背景：qtconsult 旧 provider 挂四字段 `ConsultSolution`（无 `id`、无 `parent`），qtcloud-consult 挂六字段 `Solution`（`id` 是服务端生成的 UUID）。领域模型活了两处，违反单一事实源；仓储与定位都以 `id` 为键。
 
-选项：一是 qtconsult 的模型换挂本仓六字段 `Solution`（补 `id`，`parent` 随字段带来，存储键仍是 name）；二是保持四字段，仓储与定位对“没有 id 的方案”降级，按 name 做唯一键；三是维持两个工具包并存，Rust SDK 只服务工具 A。
+选项：一是 qtconsult 换挂六字段 `Solution`；二是仓储对“没有 id”降级按 name 做唯一键；三是两个工具包并存。
 
-影响：选项一动了 qtconsult 的报文与校验，改动最大，但两个工具从此同一份模型，`resolve`、`validate`、仓储全部直行；选项二让 `id` 在仓储契约里变成可选，`validate` 的 UUID 规则对工具 B 失效，规格之外出现第二份口径；选项三 SDK 的统一承诺只兑现一半。
-
-建议选项一，与上一条合并成一次 provider 改造：反正 `PUT` 要收窄，`id` 一起补，两个工具的模型、动词、语义一次对齐。
+决定：模型随数据面一起迁。存量方案按迁移策略补 UUID（`legacy_name → id` 映射留档），qtconsult 的 `Solution` 与校验只从标准库来。
 
 ## 边界
 
 - 四个转换命令（`requirement`、`research`、`decision`、`execution`）是 qtconsult 自有，LLM 提示词与写盘不进本包。
 - 凭据怎么拿是应用配置（qtconsult 走 token 或口令，qtcloud-consult 走凭据文件），各自实现 `from_env`；本包只管“写前先取令牌，取不到就说清楚”的报错形状。
 - HTTP 客户端不进本包：仓储由应用用自己的 HTTP 栈实现，SDK 只定义契约并用假仓储测行为。
-- 五语言契约向量仍只钉领域名与版本，SDK 的 Application 与 CLI 两层是 Rust 侧独有的增量，不进向量。
+- 五语言契约向量只钉领域名，SDK 的 Application 与 CLI 两层是 Rust 侧独有的增量，不进向量。
 - 定位语要跟着改：README 与 AGENTS 写明 Rust 包按 SDK 走，其余四语言仍是纯模型包。
 
 ## 落地顺序
 
-1. `packages/rust`：Domain 补 `serde` feature，新增 `application` 与 `cli`，行为用假仓储测。
-2. qtcloud-consult CLI：删本地 `Solution`、错误与排版，现有 HTTP client 包成仓储实现，`solution` 子树换 `SolutionCommand` 加 `execute`。
-3. qtconsult provider 改造：模型换挂本仓六字段 `Solution`（补 `id`），补 `POST /solutions`，`PUT` 收窄为只更新。
-4. qtconsult CLI：补 lib target，`solution` 子树换共享入口，`create` 上线，五动词齐。
-5. README 与 AGENTS 的定位语更新；本包发 `rust/vX.Y.Z`，两个 CLI 改依赖版本号；破坏性变更标 `!` 并写迁移方式。
+库侧两步：`application` 已随 `rust/v0.1.0-alpha.1` 发布；`serde` 与 `cli` 两个 feature 随后发（Domain 先补序列化，再补 `SolutionCommand` / `execute` / 渲染 / 退出码）。
+
+应用侧按[接入指南](../user-guide/rust.md)的六步走：qtcloud-consult 暴露库 API → qtconsult 导出并迁移旧 `/solutions` 数据 → qtcloud-consult 数据面接管读写 → qtconsult CLI 换共享仓储 → 旧路由退役 → 契约测试与本地栈验收。两个应用迁完后再随库侧 feature 落地收薄（删报文 DTO、换共享命令子树）。

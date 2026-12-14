@@ -47,10 +47,16 @@ pub trait SolutionRepository {
 
 错误：三变体见下节；`NotFound` 在 Application 层直转，`Rejected` 与 `Unavailable` 包进 `ApplicationError::Repository`。
 
-示例：qtcloud-consult 的仓储实现，把现有 HTTP 客户端换个错误类型：
+示例：qtcloud-consult 的 `HttpSolutionRepository` 就是本契约的实现：
 
 ```rust
-impl SolutionRepository for ProviderSolutions {
+pub struct HttpSolutionRepository { /* 基址、令牌 */ }
+
+impl HttpSolutionRepository {
+    pub fn new(base: impl Into<String>, token: Option<String>) -> Self;
+}
+
+impl SolutionRepository for HttpSolutionRepository {
     fn list(&self, parent: Option<&str>) -> Result<Vec<Solution>, RepositoryError> { /* GET /solutions?parent= */ }
     fn get(&self, id: &str) -> Result<Option<Solution>, RepositoryError> { /* 404 回 Ok(None) */ }
     fn create(&self, s: &Solution) -> Result<Solution, RepositoryError> { /* POST，同 id 回 409 */ }
@@ -151,7 +157,7 @@ pub enum SolutionCommand {
 }
 ```
 
-行为与边界：文件入参统一为位置参数（qtconsult 现在的 `-f` 接入时随之改，破坏性变更标 `!`）；全局参数与凭据获取是应用的事，不进这个枚举；帮助文案由 SDK 维护。
+行为与边界：文件入参统一为位置参数（qtconsult 的 `-f` 已在接入时改为位置参数，破坏性变更标 `!`）；全局参数与凭据获取是应用的事，不进这个枚举；帮助文案由 SDK 维护。
 
 错误：解析与用法错误由 clap 自管。
 
