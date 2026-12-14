@@ -6,7 +6,7 @@ description = "咨询管理领域 Rust 语言工具包"
 license = "CC-BY-4.0"
 repository = "https://github.com/quanttide/quanttide-consult-toolkit"
 readme = "README.md"
-keywords = ["quanttide", "consulting-management", "toolkit"]
+keywords = ["quanttide", "consulting", "toolkit"]
 categories = ["development-tools"]
 
 [lib]
