@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Rust 包发布 `0.1.0-alpha.2`（标签 `rust/v0.1.0-alpha.2`）：补齐 `serde` 与 `cli` 两个 feature——`Solution` 报文序列化、`SolutionCommand` 五动词、`execute` 与三个渲染纯函数，两个 CLI 应用可直接消费共享入口。
 - 新增接入指南 `docs/user-guide/rust.md`：qtcloud-consult 与 qtconsult 如何接入标准库、HTTP 仓储如何公开、方案数据迁移与旧 `/solutions` 路由退役的六步顺序；开发指南与 API 参考同步迁移决策（`qtconsult` 方案管理迁到 qtcloud-consult 数据面，两处口径随迁移消解）。
 - Rust 包发布 `0.1.0-alpha.1`（crates.io，标签 `rust/v0.1.0-alpha.1`）：首次发布，含 `Solution` 模型与 Application 层 SDK——仓储 Port、应用错误与 `Target` 定位。
 - 契约只钉领域名：`contract.sh`、五语言契约测试与向量去掉版本对表，版本各语言独立计版。

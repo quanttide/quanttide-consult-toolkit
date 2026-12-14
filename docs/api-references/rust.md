@@ -6,13 +6,13 @@
 
 | **层** | **模块** | **启用** | **状态** |
 |:--|:--|:--|:--|
-| Domain | `domain` | 默认 | 已实现，`serde` feature 待加 |
+| Domain | `domain` | 默认 | 已实现；`serde` feature 提供报文序列化 |
 | Application | `application` | 默认 | 已实现，含契约测试 |
-| CLI integration | `cli` | feature `cli` | 待实现 |
+| CLI integration | `cli` | feature `cli` | 已实现，含契约测试 |
 
 ## 每条 API 怎么写
 
-逐条说明统一五段：一句定位、签名、行为与边界、错误、示例。“行为与边界”回答五个问题：解决什么问题、调用者要提供什么、保证什么行为、不负责什么、失败时发生什么。示例用仓库里真实的方案名，不造数据。Domain 的条目等 `serde` feature 落地后按同一体例补。
+逐条说明统一五段：一句定位、签名、行为与边界、错误、示例。“行为与边界”回答五个问题：解决什么问题、调用者要提供什么、保证什么行为、不负责什么、失败时发生什么。示例用仓库里真实的方案名，不造数据。
 
 ## Domain
 
@@ -23,7 +23,7 @@
 - `ValidationError`：领域校验失败的类型，`validate` 的错误载体。已实现。
 - `criteria`：验收标准提取。已实现。
 - `DOMAIN`、`VERSION`：常量。已实现。
-- `serde` feature：序列化形状与 `parent` 的省略规则。待实现。
+- `serde` feature：序列化形状与 `parent` 的省略规则。已实现：字段与报文同口径；`parent` 为 `None` 时省略，空串归为 `None`；缺省字段按空值处理。
 
 ## Application
 
@@ -171,10 +171,11 @@ CLI 的执行入口：编排 Input、Application、Renderer、ExitCode 四段，
 pub fn execute(
     command: &SolutionCommand,
     repository: &dyn SolutionRepository,
+    source: &str,
 ) -> ExitCode
 ```
 
-行为与边界：Create 与 Update 先读文件、反序列化成 `Solution`、过 Domain 校验，不过不发请求；Update 的 id 规则——目标 id 与文件 id 一致才更新，不一致回 `Validation` 不静默覆盖，文件缺 id 由 SDK 补目标 id；Get、Update、Delete 先 `resolve` 目标；输出走渲染函数打到标准输出；错误打到标准错误并按映射表定退出码；凭据已在应用传入的仓储实现里，`execute` 不取令牌。文件读取是输入适配，不进 Application。
+行为与边界：`source` 是清单计数行里的数据面标识（应用传入自己的基址）；List 按 name 排序并渲染清单，空清单给空态文案；Create 与 Update 先读文件、反序列化成 `Solution`、过 Domain 校验，不过不发请求；Update 的 id 规则——目标 id 与文件 id 一致才更新，不一致回 `Validation` 不静默覆盖，文件缺 id 由 SDK 补目标 id（Create 的 id 可为空，由存储端生成）；Get、Update、Delete 先 `resolve` 目标；输出走渲染函数打到标准输出；错误打到标准错误并按映射表定退出码；凭据已在应用传入的仓储实现里，`execute` 不取令牌。文件读取是输入适配，不进 Application。
 
 错误：ApplicationError 是 Application 层唯一的错误类型；输入错误（读文件、JSON 不合法）由 CLI 自行处理，两路汇进同一张退出码映射。
 
@@ -183,13 +184,13 @@ pub fn execute(
 ```rust
 Command::Solution(cmd) => {
     let solutions = ProviderSolutions::from_env(); // 基址与凭据，应用自己的事
-    quanttide_consult::cli::execute(&cmd, &solutions)
+    quanttide_consult::cli::execute(&cmd, &solutions, &base)
 }
 ```
 
 ### 渲染
 
-三个纯函数：吃结构化数据、返回 `String`，不直接打印，两个工具输出一致、可快照测试。初版签名，实现时可调：
+三个纯函数：吃结构化数据、返回 `String`，不直接打印，两个工具输出一致、可快照测试：
 
 ```rust
 pub fn render_list(solutions: &[Solution], source: &str) -> String;

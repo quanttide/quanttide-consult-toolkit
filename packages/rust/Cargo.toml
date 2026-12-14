@@ -1,6 +1,6 @@
 [package]
 name = "quanttide-consult"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 edition = "2024"
 description = "咨询管理领域 Rust 语言工具包"
 license = "CC-BY-4.0"
@@ -12,6 +12,16 @@ categories = ["development-tools"]
 [lib]
 name = "quanttide_consult"
 path = "src/lib.rs"
+
+[features]
+default = []
+serde = ["dep:serde"]
+cli = ["dep:clap", "dep:serde_json", "serde"]
+
+[dependencies]
+clap = { version = "4", features = ["derive"], optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
 
 [dev-dependencies]
 serde_json = "1"

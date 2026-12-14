@@ -6,6 +6,9 @@
 pub mod application;
 pub mod domain;
 
+#[cfg(feature = "cli")]
+pub mod cli;
+
 pub use application::{ApplicationError, RepositoryError, SolutionRepository, Target, resolve};
 pub use domain::criteria::criteria;
 pub use domain::solution::Solution;

@@ -1,6 +1,6 @@
 # quanttide-consult Rust 库
 
-咨询管理领域 Rust 语言工具包，也是 Solution Management SDK：Domain 管模型与校验，Application 管存取 Port 与定位，CLI integration（feature `cli`，待实现）管命令与终端行为。契约与设计文档在仓库 `docs/` 下的 API 参考与开发指南。
+咨询管理领域 Rust 语言工具包，也是 Solution Management SDK：Domain 管模型与校验（`serde` feature 提供报文序列化），Application 管存取 Port 与定位，CLI integration（feature `cli`）管命令与终端行为。契约与设计文档在仓库 `docs/` 下的 API 参考与开发指南。
 
 ## 安装
 
@@ -8,7 +8,7 @@
 
 ```toml
 [dependencies]
-quanttide-consult = "0.1.0-alpha.1"
+quanttide-consult = { version = "0.1.0-alpha.2", features = ["serde", "cli"] }
 ```
 
 ## 使用
@@ -48,6 +48,8 @@ let solution = resolve(&repo, &Target::parse("devops-engineering"))?;
 ```
 
 `Target` 只分类（UUID 形状按 id，其余按 name），`resolve` 查仓储：查不到回 `NotFound`，撞名回 `Ambiguous`，查到返回方案。
+
+CLI integration（feature `cli`）：应用挂上 `SolutionCommand`，把仓储造好，调用 `execute(&cmd, &repo, source)` 即获得五动词的命令行行为、排版与退出码。
 
 ## 测试
 

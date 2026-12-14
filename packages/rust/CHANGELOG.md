@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.0-alpha.2]
+
+- 新增 `serde` feature：`Solution` 支持报文序列化与反序列化，`parent` 缺省省略、空串归为 `None`，缺省字段按空值处理。
+- 新增 `cli` feature：`SolutionCommand`（clap 五动词命令树）、`execute`（编排输入、应用、渲染与退出码）、三个纯函数渲染（`render_list` / `render_solution` / `render_receipt`）；`create` 支持空 id 校验，`update` 统一 id 一致性规则。
+- 依赖补 `clap`、`serde`、`serde_json`（均按 feature 可选）。
+
 ## [0.1.0-alpha.1]
 
 - 新增 `application` 层：`SolutionRepository` Port、`RepositoryError` / `ApplicationError`、`Target` 定位与 `resolve`，内存仓储契约测试打底。

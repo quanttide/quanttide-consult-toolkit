@@ -4,7 +4,7 @@
 
 ```toml
 [dependencies]
-quanttide-consult = "0.1.0-alpha.1"
+quanttide-consult = { version = "0.1.0-alpha.2", features = ["serde", "cli"] }
 ```
 
 接入后，qtcloud-consult 与 qtconsult 共用同一套方案模型、存取契约、定位行为与错误语义。逐条契约见 [API 参考](../api-references/rust.md)，设计取舍见[开发指南](../dev-guide/rust.md)。
@@ -22,9 +22,8 @@ qtconsult 对标准库显式声明直接使用的依赖，不靠传递关系当�
 
 ## 现在能接什么
 
-- Domain 与 Application 已发布：`Solution`、`validate`、`criteria`、`SolutionRepository`、`RepositoryError`、`ApplicationError`、`Target`、`resolve`，根路径直接 `use quanttide_consult::{Solution, Target, resolve}`。
-- CLI integration 未发布：solution 子树、排版与退出码暂由应用按 API 参考的契约形状写，发布后换 `SolutionCommand` 加 `execute`。
-- `serde` 未发布：报文与 `Solution` 的互转暂由应用侧的报文 DTO 承担，落地后整段删。
+- Domain、Application 与 CLI integration 已发布：`Solution`（`serde` feature 含报文互转）、`validate`、`criteria`、`SolutionRepository`、`RepositoryError`、`ApplicationError`、`Target`、`resolve`，以及 `cli` feature 下的 `SolutionCommand`、`execute`、`render_list` / `render_solution` / `render_receipt`。
+- 两个应用不再各自写报文 DTO、命令子树、定位、渲染与退出码：应用只造仓储、取凭据、挂全局参数，调 `execute`。
 
 ## 通用接入步骤
 
@@ -32,29 +31,7 @@ qtcloud-consult 是仓储实现方，走完全部五步；qtconsult 复用它的
 
 ### 换模型
 
-删本地 `Solution` 副本，改用 crate 的。报文互转暂留一个私有 DTO，加 `From` 映射，`serde` 落地后删：
-
-```rust
-#[derive(Deserialize)]
-struct WireSolution {
-    id: String,
-    name: String,
-    parent: Option<String>,
-    title: String,
-    description: String,
-    content: String,
-}
-
-impl From<WireSolution> for Solution {
-    fn from(wire: WireSolution) -> Self {
-        let solution = Solution::new(wire.id, wire.name, wire.title, wire.description, wire.content);
-        match wire.parent {
-            Some(parent) => solution.with_parent(parent),
-            None => solution,
-        }
-    }
-}
-```
+删本地 `Solution` 副本，改用 crate 的；报文互转直接用 `serde` feature，不再写私有 DTO。
 
 ### 包仓储
 
@@ -139,6 +116,6 @@ CLI 收尾照通用步骤、跳过“包仓储”：显式依赖 `quanttide-cons
 
 两层都过，再加各自仓里的测试与本地栈。
 
-## 库侧待办
+## 库侧已交付
 
-`serde` 与 `cli` 两个 feature 落地后回头收编：报文 DTO 整段删，solution 子树换 `SolutionCommand` 加 `execute`，qtcloud-consult 的仓储库成为两个应用唯一的 HTTP 实现。接入不会重做，只会变薄。
+`serde` 与 `cli` 两个 feature 已随 `rust/v0.1.0-alpha.2` 发布：两个应用的报文 DTO、solution 子树、定位、渲染与退出码已统一收编到标准库，qtcloud-consult 的仓储库是两个应用唯一的 HTTP 实现。

@@ -47,7 +47,7 @@ fn main() -> ExitCode {
     match cli.command {
         Command::Solution(cmd) => {
             let solutions = ProviderSolutions::from_env(); // 基址与凭据文件，应用自己的事
-            quanttide_consult::cli::execute(&cmd, &solutions)
+            quanttide_consult::cli::execute(&cmd, &solutions, &base)
         }
     }
 }
@@ -68,7 +68,7 @@ fn main() -> ExitCode {
         Command::Requirement { input, output } => convert(input, output, "requirement"),
         Command::Solution(cmd) => {
             let solutions = QtConsultSolutions::from_env(); // QTCONSULT_TOKEN 或口令
-            quanttide_consult::cli::execute(&cmd, &solutions)
+            quanttide_consult::cli::execute(&cmd, &solutions, &base)
         }
         // 其余转换命令同构，略
     }
@@ -100,7 +100,7 @@ src/
 
 ### Domain
 
-数据模型、校验与领域规则，随包默认可用。已有 `Solution`、`validate`、`criteria`、`DOMAIN`、`VERSION`，要补 `serde` feature 让报文形状归本包。字段与校验的正本在 `docs/specification/solutions`。
+数据模型、校验与领域规则，随包默认可用。已有 `Solution`、`validate`、`criteria`、`DOMAIN`、`VERSION` 与 `serde` feature（报文形状归本包，`parent` 缺省省略）。字段与校验的正本在 `docs/specification/solutions`。
 
 ### Application
 
@@ -132,7 +132,7 @@ src/
 feature 为 `cli` 时可用，才引入 clap：
 
 - `SolutionCommand`：clap `Subcommand`，五动词，命令形状的唯一事实源。
-- `execute(&SolutionCommand, &dyn SolutionRepository)`：入口只做编排，内部分四段——Input 读文件、Application 调仓储与 `resolve`、Renderer 出文本、ExitCode 收尾；文件读取是输入适配，不进 Application。
+- `execute(&SolutionCommand, &dyn SolutionRepository, source: &str)`：入口只做编排，内部分四段——Input 读文件、Application 调仓储与 `resolve`、Renderer 出文本、ExitCode 收尾；`source` 是清单计数行里的数据面标识；文件读取是输入适配，不进 Application。
 - Update 的 id 规则：文件 id 与目标 id 一致才更新，不一致回 `Validation` 不静默覆盖，缺 id 由 SDK 补目标 id。
 - 渲染是纯函数：`render_list`、`render_solution`、`render_receipt` 吃结构化数据、返回 `String`，不直接打印，方便快照测试。
 - 退出码映射住 `cli`：Application 表达错误语义，CLI 把它映射成进程退出码；运行失败一律 1，用法错误由 clap 自管。
@@ -182,6 +182,6 @@ feature 为 `cli` 时可用，才引入 clap：
 
 ## 落地顺序
 
-库侧两步：`application` 已随 `rust/v0.1.0-alpha.1` 发布；`serde` 与 `cli` 两个 feature 随后发（Domain 先补序列化，再补 `SolutionCommand` / `execute` / 渲染 / 退出码）。
+库侧三层已随 `rust/v0.1.0-alpha.2` 发布：Domain（含 `serde`）、Application、CLI integration（`cli` feature：`SolutionCommand` / `execute` / 渲染 / 退出码）。
 
-应用侧按[接入指南](../user-guide/rust.md)的六步走：qtcloud-consult 暴露库 API → qtconsult 导出并迁移旧 `/solutions` 数据 → qtcloud-consult 数据面接管读写 → qtconsult CLI 换共享仓储 → 旧路由退役 → 契约测试与本地栈验收。两个应用迁完后再随库侧 feature 落地收薄（删报文 DTO、换共享命令子树）。
+应用侧按[接入指南](../user-guide/rust.md)的六步走：qtcloud-consult 暴露库 API → qtconsult 导出并迁移旧 `/solutions` 数据 → qtcloud-consult 数据面接管读写 → qtconsult CLI 换共享仓储 → 旧路由退役 → 契约测试与本地栈验收；两个应用的报文 DTO、命令子树与渲染已随 `cli` / `serde` feature 收薄。
