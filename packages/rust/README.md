@@ -8,7 +8,7 @@
 
 ```toml
 [dependencies]
-quanttide-consult = "0.1.0-beta.1"
+quanttide-consult = "0.1.0-alpha.1"
 ```
 
 ## 使用
