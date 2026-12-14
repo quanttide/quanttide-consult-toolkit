@@ -1,6 +1,6 @@
 [package]
 name = "quanttide-consult"
-version = "0.1.0-beta.1"
+version = "0.1.0"
 edition = "2024"
 description = "咨询管理领域 Rust 语言工具包"
 license = "CC-BY-4.0"

@@ -8,7 +8,7 @@
 
 ```toml
 [dependencies]
-quanttide-consult = { version = "0.1.0-beta.1", features = ["serde", "cli"] }
+quanttide-consult = { version = "0.1.0", features = ["serde", "cli"] }
 ```
 
 ## 使用

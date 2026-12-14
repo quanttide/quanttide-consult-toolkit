@@ -7,4 +7,4 @@ package quanttide_consult
 const Domain = "consulting-management"
 
 // Version 包版本（与 CHANGELOG 的版本条目对齐）。
-const Version = "0.1.0-rc.1"
+const Version = "0.1.0"

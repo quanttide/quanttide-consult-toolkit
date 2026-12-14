@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.0] - 2026-12-14
+
+正式版（同 0.1.0-rc.1，无功能变更）。
+
 ## [0.1.0-rc.1] - 2026-12-14
 
 - 新增 Application 层：`SolutionRepository` Port、`RepositoryError` / `ApplicationError`、`ConvertRepositoryError`、`Target` / `ParseTarget` 与 `Resolve` / `Create` / `Update` / `Delete` 操作，含契约测试。
