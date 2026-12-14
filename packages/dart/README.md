@@ -6,7 +6,7 @@
 
 ```yaml
 dependencies:
-  quanttide_consult: ^0.1.0-alpha.2
+  quanttide_consult: ^0.1.0
 ```
 
 ## 使用

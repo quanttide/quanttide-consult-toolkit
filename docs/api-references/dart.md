@@ -169,7 +169,7 @@ criteriaOf(content); // ['第一条', '子列表', '第二条', '第三条']
 
 ```dart
 const String domain = 'consulting-management';
-const String version = '0.1.0-alpha.2';
+const String version = '0.1.0';
 ```
 
 行为与边界：`domain` 是 `scripts/contract.sh` 的 `contract_domain` 钉住的领域英文名，改它要五种语言一起改；`version` 与 `pubspec.yaml` 的 `version` 对齐，版本各语言独立计版，不进契约。

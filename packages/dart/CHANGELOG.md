@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
+正式版（同 0.1.0-alpha.2，无功能变更）。
+
 ## [0.1.0-alpha.2] - 2026-12-14
 
 - 新增应用层列表操作 `list`；`resolve` 与 `list` 改为面向只读 `SolutionQueryRepository` Port，`SolutionRepository` 继承查询 Port 再补写动词，只读客户端不必实现写操作。

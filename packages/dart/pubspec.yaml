@@ -1,6 +1,6 @@
 name: quanttide_consult
 description: 量潮咨询管理（quanttide-consult）工具箱 Dart 包：封装咨询管理领域的共享能力与领域模型，供量潮各应用与工具复用。
-version: 0.1.0-alpha.2
+version: 0.1.0
 homepage: https://github.com/quanttide/quanttide-consult-toolkit
 repository: https://github.com/quanttide/quanttide-consult-toolkit
 
