@@ -9,6 +9,9 @@ pub mod domain;
 #[cfg(feature = "cli")]
 pub mod cli;
 
+#[cfg(feature = "http")]
+pub mod http;
+
 pub use application::{ApplicationError, RepositoryError, SolutionRepository, Target, resolve};
 pub use domain::criteria::criteria;
 pub use domain::solution::Solution;

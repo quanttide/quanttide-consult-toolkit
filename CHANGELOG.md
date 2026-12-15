@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Rust 包发布 `0.1.2`（crates.io，标签 `rust/v0.1.2`）：新增 `http` feature，`HttpSolutionRepository` 从 qtcloud-consult 的 CLI 库下沉进标准库，两个 CLI 改由该 feature 取 HTTP 仓储，qtconsult 不再直接依赖 qtcloud-consult-cli。
+
 ## [v0.1.0] - 2026-12-14
 
 主仓首个正式版：五个语言包与文档站形成同一套 Solution Management SDK；Rust、Go、TypeScript、Dart 已有稳定发布，Python 停在 Domain 层。

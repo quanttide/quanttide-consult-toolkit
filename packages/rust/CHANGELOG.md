@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.2] - 2026-12-15
+
+- 新增 `http` feature：`HttpSolutionRepository` 从 qtcloud-consult 的 CLI 库下沉进标准库，实现 `SolutionRepository` 五动词的 HTTP 仓储（基址 + 写令牌；读公开、写带 Bearer；4xx/5xx 映射 `Rejected`，传输与解析失败映射 `Unavailable`，`get` 的 404 映射 `Ok(None)`）。provider 默认地址与基址属于应用，不进标准库。
+- 依赖补 `ureq`（`http` feature 可选）。
+
 ## [0.1.1] - 2026-12-14
 
 - `criteria` 改为只提取二级标题 `## 反馈` 章节内的任务列表条目，遇到同级或更高级标题结束；正文四段口径同步为困境、原因、处方、反馈。

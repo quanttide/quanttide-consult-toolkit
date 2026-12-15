@@ -6,7 +6,7 @@
 
 ```toml
 [dependencies]
-quanttide-consult = { version = "0.1.1", features = ["serde", "cli"] }
+quanttide-consult = { version = "0.1.2", features = ["serde", "cli", "http"] }
 ```
 
 接入后，qtcloud-consult 与 qtconsult 共用同一套方案模型、存取契约、定位行为与错误语义。
@@ -15,14 +15,15 @@ quanttide-consult = { version = "0.1.1", features = ["serde", "cli"] }
 
 ## 分工与依赖
 
-三个项目各管一段：标准库定 Domain、Application 与 Port；qtcloud-consult 实现 HTTP 仓储，同时是 CLI 与库；qtconsult 是咨询 CLI，组合标准库与云服务客户端，只留咨询自有能力。
+三个部分各管一段：标准库定 Domain、Application、Port 与 HTTP 仓储（`http` feature）；qtcloud-consult 是云命令行（对着自己的数据面）；qtconsult 是咨询 CLI（对着自己的 provider），两者只留各自的默认地址、凭据与自有能力。
 
 ```text
-qtconsult ──依赖──▶ qtcloud-consult ──依赖──▶ quanttide-consult
-（咨询 CLI）        （HTTP 仓储 + CLI）        （标准库）
+qtcloud-consult ──依赖──▶ quanttide-consult
+qtconsult       ──依赖──▶      ▲
+     （两 CLI 互不依赖，HTTP 仓储由标准库 http feature 提供）
 ```
 
-qtconsult 对标准库显式声明直接使用的依赖，不靠传递关系当隐式契约。
+两个 CLI 对标准库显式声明直接使用的依赖，不靠传递关系当隐式契约；彼此之间无直接依赖。
 
 ## 迁移前的两个命令行工具
 
@@ -41,7 +42,7 @@ qtconsult 对标准库显式声明直接使用的依赖，不靠传递关系当�
 
 qtconsult 的 CLI 只有 `[[bin]]` 没有 lib，命令树没法被测试引用；qtcloud-consult 有 lib，但 `Solution`、错误与排版都是本地实现。
 
-迁移后两个工具共用标准库的模型、仓储契约、定位与错误语义；qtconsult 的 `solution` 直接复用 qtcloud-consult 的 HTTP 仓储，方案数据面从 qtconsult provider 迁到 qtcloud-consult。接入与迁移步骤见下文。
+迁移后两个工具共用标准库的模型、仓储契约、定位、错误语义与 HTTP 仓储；两个 CLI 互不依赖，各自定义自己 provider 的默认地址。接入与迁移步骤见下文。
 
 ## 设计方法：从调用侧反推
 
@@ -115,7 +116,8 @@ impl SolutionRepository for ProviderSolutions {
 src/
 ├── domain/           # solution、validate、criteria
 ├── application/      # repository、error、target、resolve
-└── cli/              # command、execute、input、render、exit_code（feature cli）
+├── cli/              # command、execute、input、render、exit_code（feature cli）
+└── http.rs           # HttpSolutionRepository（feature http）
 ```
 
 ### Domain
@@ -161,11 +163,11 @@ feature 为 `cli` 时可用，才引入 clap：
 
 - Domain、Application 与 CLI integration 已发布：`Solution`（`serde` feature 含报文互转）、`validate`、`criteria`、`SolutionRepository`、`RepositoryError`、`ApplicationError`、`Target`、`resolve`，以及 `cli` feature 下的 `SolutionCommand`、`execute`、`render_list` / `render_solution` / `render_receipt`。
 - 两个应用不再各自写报文 DTO、命令子树、定位、渲染与退出码：应用只造仓储、取凭据、挂全局参数，调 `execute`。
-- `serde` 与 `cli` 两个 feature 已随 `rust/v0.1.0` 发布：两个应用的报文 DTO、solution 子树、定位、渲染与退出码已统一收编到标准库，qtcloud-consult 的仓储库是两个应用唯一的 HTTP 实现。
+- `serde`、`cli` 与 `http` 三个 feature 已发布：`http`（`rust/v0.1.2` 起）把 `HttpSolutionRepository` 下沉进标准库，两个 CLI 不再互依；应用只定义自己的默认 provider 地址、取凭据并装配仓储。
 
 ## 通用接入步骤
 
-qtcloud-consult 是仓储实现方，走完全部五步；qtconsult 复用它的仓储实现，跳过“包仓储”，其余照走。
+两个应用都只需挂标准库的 `cli` 与 `http` feature，各自定义自己 provider 的默认地址与凭据，不再共享仓储库。
 
 ### 换模型
 

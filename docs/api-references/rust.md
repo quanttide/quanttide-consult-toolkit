@@ -47,9 +47,11 @@ pub trait SolutionRepository {
 
 错误：三变体见下节；`NotFound` 在 Application 层直转，`Rejected` 与 `Unavailable` 包进 `ApplicationError::Repository`。
 
-示例：qtcloud-consult 的 `HttpSolutionRepository` 就是本契约的实现：
+示例：`http` feature 提供 `HttpSolutionRepository` 作为本契约的 HTTP 实现（provider 基址 + 写令牌；读公开、写带 Bearer；`get` 的 404 回 `Ok(None)`，`update` / `delete` 的 404 回 `NotFound`，4xx/5xx 回 `Rejected`，传输与解析失败回 `Unavailable`）：
 
 ```rust
+use quanttide_consult::http::HttpSolutionRepository;
+
 pub struct HttpSolutionRepository { /* 基址、令牌 */ }
 
 impl HttpSolutionRepository {

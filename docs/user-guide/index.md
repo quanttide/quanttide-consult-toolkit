@@ -37,7 +37,7 @@
 | **应用角色** | **职责** | **依赖结构** | **上游案例** |
 |:--|:--|:--|:--|
 | 纯方案内容处理工具 | 读写本地方案内容、校验与提取验收标准 | 只依赖 `quanttide-consult` 的模型层 | 无 |
-| 方案管理客户端 | 对统一数据面做五动词管理，不自己实现 HTTP 存取 | `quanttide-consult` + 数据面仓储实现 | qtconsult |
+| 方案管理客户端 | 对统一数据面做五动词管理，不自己实现 HTTP 存取 | `quanttide-consult`（`http` feature 的 `HttpSolutionRepository`） | qtconsult |
 | 数据面拥有者 | 持有数据面，把存取实现公开给其他应用复用 | `quanttide-consult` + 自己的 Repository 实现 | qtcloud-consult |
 
 需要命令行五动词时，Rust 用 `cli` feature 获得完整集成；其他语言在 Domain 与 Application 两层之上自建 CLI，不为表面上的语言对称性强行实现五套 CLI 框架。两个上游案例都是 Rust 实现，其他语言接入时走同一套五步，差别只在语法、异步调用与错误表达。
@@ -48,20 +48,20 @@
 
 | **语言** | **安装** | **包入口** |
 |:--|:--|:--|
-| Rust | `quanttide-consult = { version = "0.1.1", features = ["serde", "cli"] }` | `quanttide_consult` |
+| Rust | `quanttide-consult = { version = "0.1.2", features = ["serde", "cli"] }` | `quanttide_consult` |
 | Go | `go get github.com/quanttide/quanttide-consult-toolkit/packages/go@v0.1.1` | `github.com/quanttide/quanttide-consult-toolkit/packages/go/pkg` |
 | TypeScript | `npm install quanttide-consult` | `quanttide-consult` |
 | Python | `uv add quanttide-consult` | `quanttide_consult` |
 | Dart | `dart pub add quanttide_consult` | `package:quanttide_consult/quanttide_consult.dart` |
 
-版本以各包清单与 CHANGELOG 为准。Rust 只要模型与校验时去掉 `features`；需要 JSON 报文加 `serde`；需要命令行子命令、执行入口与退出码映射加 `cli`。其他语言默认导出 Domain 与 Application 两层。
+版本以各包清单与 CHANGELOG 为准。Rust 只要模型与校验时去掉 `features`；需要 JSON 报文加 `serde`；需要命令行子命令、执行入口与退出码映射加 `cli`；需要 HTTP 仓储（`HttpSolutionRepository`）加 `http`。其他语言默认导出 Domain 与 Application 两层。
 
 ### 依赖边界
 
 标准库定义 `SolutionRepository` Port，数据面拥有者实现 Port，方案管理客户端消费 Port。三种应用角色不应该有相同的依赖结构：
 
-- 方案管理客户端只依赖数据面提供的仓储库，不直接引入 HTTP 客户端库实现方案存取。`qtconsult` 依赖 `qtcloud-consult` 的 `HttpSolutionRepository`，HTTP 客户端依赖由 `qtcloud-consult` 管理。
-- 数据面拥有者把 HTTP 客户端、基址、令牌持有与仓储实现放进自己的库，例如 `qtcloud-consult` 的 `HttpSolutionRepository`。
+- 方案管理客户端用标准库 `http` feature 的 `HttpSolutionRepository`，不自己实现 HTTP 存取；provider 基址与默认地址留在应用。
+- 数据面拥有者把基址、令牌持有与仓储实现带进自己的应用（或标准库 `http` feature 的通用实现），凭据读取与命令行参数留在调用层。
 - 凭据读取、`--provider`、`--auth`、凭据文件、命令行解析与终端排版留在调用层，不进 Port；令牌由调用层取好再交给库，取不到就在调用层报错。
 
 ## 五步接入
@@ -109,10 +109,10 @@
 | Python | `typing.Protocol` | 同步 | `None` |
 | Dart | `abstract interface class` | `Future` | `null` |
 
-复用现成实现时，直接依赖 qtcloud-consult 的库（lib 名 `qtcloud_consult`）：
+复用现成实现时，直接用标准库的 `http` feature：
 
 ```rust
-use qtcloud_consult::HttpSolutionRepository;
+use quanttide_consult::http::HttpSolutionRepository;
 
 let repository = HttpSolutionRepository::new(&base, token);
 ```
@@ -203,12 +203,12 @@ TypeScript、Python、Dart 中可识别的 HTTP、网络与解析错误必须先
 
 ## 案例 qtcloud-consult
 
-`qtcloud-consult` 是能力提供者，也是 Rust 数据面拥有者，接入重点在于把仓储实现提成公开库，同时自用 CLI。
+`qtcloud-consult` 是能力提供者，也是 Rust 数据面拥有者，接入重点是把仓储实现接入自己的库并自用 CLI。
 
-库层保留 HTTP 客户端配置、数据面基址、令牌持有与 `HttpSolutionRepository`，还导出默认数据面地址 `DEFAULT_PROVIDER_URL`；CLI 层保留 `--provider`、`--auth`、凭据文件、clap 解析与终端排版。写操作才取令牌，读操作公开访问；令牌由 CLI 取好再交给仓储，取不到就在 CLI 报错。
+`http` feature（`quanttide-consult` 0.1.2 起）提供通用 `HttpSolutionRepository`；应用的库层保留自己的数据面基址（`DEFAULT_PROVIDER_URL`）与凭据装配，CLI 层保留 `--provider`、`--auth`、凭据文件、clap 解析与终端排版。写操作才取令牌，读操作公开访问；令牌由 CLI 取好再交给仓储，取不到就在 CLI 报错。
 
 ```rust
-use qtcloud_consult::{HttpSolutionRepository, DEFAULT_PROVIDER_URL};
+use quanttide_consult::http::HttpSolutionRepository;
 use quanttide_consult::cli::{execute, SolutionCommand};
 
 let repository = HttpSolutionRepository::new(&base, token);
@@ -221,11 +221,11 @@ CLI 参数与环境变量：`--provider` / `QTCLOUD_CONSULT_PROVIDER_URL` 指定
 
 ## 案例 qtconsult
 
-`qtconsult` 是能力消费者，也是 Rust 咨询 CLI，接入重点是复用上游仓储，不自己实现方案存取。
+`qtconsult` 是能力消费者，也是 Rust 咨询 CLI，接入重点是挂标准库的 `cli` 与 `http` feature，不依赖另一个 CLI。
 
-它显式依赖 `quanttide-consult` 与 `qtcloud-consult` 的库，删掉自己的 HTTP 实现与错误类型，补上 lib target 让测试能引用命令树；`solution` 子命令挂标准库的 `SolutionCommand`，仓储用 `HttpSolutionRepository`，四个转换命令 `requirement`、`research`、`decision`、`execution` 保持自有。
+它显式依赖 `quanttide-consult`（features `serde`、`cli`、`http`），默认 provider 指向自己的 provider（`https://api.quanttide.com/qtconsult`）；`solution` 子命令挂标准库的 `SolutionCommand`，仓储用 `HttpSolutionRepository`，四个转换命令 `requirement`、`research`、`decision`、`execution` 保持自有。
 
-配置沿用同一套数据面约定：`--provider` / `--auth` 或 `QTCLOUD_CONSULT_PROVIDER_URL` / `QTCLOUD_CONSULT_AUTH_URL`；凭据优先读 `QTCONSULT_TOKEN`，其次共享登录凭据文件，再退回 `QTCONSULT_USERNAME` 与 `QTCONSULT_PASSWORD` 口令模式。
+配置用自己的环境变量：`--provider` / `--auth` 或 `QTCONSULT_PROVIDER_URL` / `QTCONSULT_AUTH_URL`；凭据优先读 `QTCONSULT_TOKEN`，其次共享登录凭据文件，再退回 `QTCONSULT_USERNAME` 与 `QTCONSULT_PASSWORD` 口令模式。
 
 命令行行为与 `qtcloud-consult` 同构：
 
