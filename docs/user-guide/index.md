@@ -48,7 +48,7 @@
 
 | **语言** | **安装** | **包入口** |
 |:--|:--|:--|
-| Rust | `quanttide-consult = { version = "0.1.2", features = ["serde", "cli"] }` | `quanttide_consult` |
+| Rust | `quanttide-consult = { version = "0.1.3", features = ["serde", "cli"] }` | `quanttide_consult` |
 | Go | `go get github.com/quanttide/quanttide-consult-toolkit/packages/go@v0.1.1` | `github.com/quanttide/quanttide-consult-toolkit/packages/go/pkg` |
 | TypeScript | `npm install quanttide-consult` | `quanttide-consult` |
 | Python | `uv add quanttide-consult` | `quanttide_consult` |

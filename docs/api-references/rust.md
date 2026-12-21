@@ -219,3 +219,65 @@ pub fn render_receipt(action: &str, solution: &Solution) -> String;
 | Application | `Validation` | 1 | 进入仓储前校验不过，不发请求 |
 | CLI | 输入文件读取或解析失败 | 1 | 输入适配层产生，不经 Application |
 | clap | 用法错误 | clap 自管 | 参数与子命令用法问题 |
+
+
+## 咨询单（Consultation）
+
+Consultation 是咨询与实施的一等对象，字段口径与 provider 的 `/consultations` 一致。
+
+### 领域模型
+
+- `Consultation`：`id` / `question` / `hope` / `background` / `status` / `solution` / `owner` / `urgent` / `reply` / `checks` / `delivery` / `feedback`；`validate` 校验 `id` 为 UUID、`question` 与 `hope` 非空，`validate_for_create` 允许新建时 `id` 为空。
+- `ConsultationStatus`：四态 `Pending` / `InProgress` / `Verifying` / `Resolved`，接口取值 `pending` / `in_progress` / `verifying` / `resolved`；`as_str` / `parse` / `label`。
+- `ConsultationFeedback`：`result` / `note` / `proof` / `author`；`author` 客户端留空，服务端按调用方身份回填。`FeedbackResult::parse` 认 `resolved` / `partial` / `unresolved`。
+- 状态流转纯函数：`reply_directly`（直接答复进入待验证）、`adopt`（采用方案进入实施中并按步骤数初始化勾选）、`set_step`（按步骤数补齐并勾选/取消）、`submit_delivery`（全部勾完才可交付，进入待验证）、`submit_feedback`（`resolved` 进入已解决，其余退回待响应）。
+
+### ConsultationRepository
+
+```rust
+pub struct ConsultationFilter {
+    pub status: Option<ConsultationStatus>,
+    pub solution: Option<String>,
+    pub owner: Option<String>,
+    pub urgent: Option<bool>,
+}
+
+pub trait ConsultationRepository {
+    fn list(&self, filter: &ConsultationFilter) -> Result<Vec<Consultation>, RepositoryError>;
+    fn get(&self, id: &str) -> Result<Option<Consultation>, RepositoryError>;
+    fn create(&self, consultation: &Consultation) -> Result<Consultation, RepositoryError>;
+    fn update(&self, id: &str, consultation: &Consultation) -> Result<Consultation, RepositoryError>;
+    fn delete(&self, id: &str) -> Result<(), RepositoryError>;
+}
+```
+
+`RepositoryError` 增加 `ConsultationNotFound { id }`（显示“没有咨询：{id}”），`ApplicationError` 增加同名变体，转换规则与 `Solution` 一致。
+
+`http` feature 提供 `HttpConsultationRepository::new(base, token)`：`list` 编码 `status` / `solution` / `owner` / `urgent` 查询参数；`get` 记住响应 `ETag`，`update` 自动带 `If-Match`（412 映射 `Rejected { status: Some(412) }`）；`get` 的 404 回 `Ok(None)`，`update` / `delete` 的 404 回 `ConsultationNotFound`。
+
+### CLI integration
+
+`cli` feature 新增 `ConsultationCommand` 与 `execute_consultation`：
+
+```rust
+pub enum ConsultationCommand {
+    List { status: Option<String>, solution: Option<String>, owner: Option<String>, urgent: Option<bool> },
+    Get { id: String },
+    Create { file: PathBuf },
+    Reply { id: String, text: String },
+    Adopt { id: String, solution: String },
+    Check { id: String, step: usize, undo: bool },
+    Deliver { id: String, text: String },
+    Feedback { id: String, result: String, note: Option<String>, proof: Option<String> },
+    Delete { id: String },
+}
+
+pub fn execute_consultation(
+    command: &ConsultationCommand,
+    consultations: &dyn ConsultationRepository,
+    solutions: &dyn SolutionRepository,
+    source: &str,
+) -> ExitCode;
+```
+
+`adopt` 与 `check` 按方案名从 `SolutionRepository` 取验收标准条数；`check` 的 `step` 从 1 开始，`--undo` 取消勾选；写入统一先按完整领域规则校验再整条替换，`reply` / `adopt` / `check` / `deliver` / `feedback` 的状态流转由领域纯函数完成，与 studio 同口径。

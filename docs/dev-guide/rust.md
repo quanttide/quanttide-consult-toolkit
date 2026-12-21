@@ -6,7 +6,7 @@
 
 ```toml
 [dependencies]
-quanttide-consult = { version = "0.1.2", features = ["serde", "cli", "http"] }
+quanttide-consult = { version = "0.1.3", features = ["serde", "cli", "http"] }
 ```
 
 接入后，qtcloud-consult 与 qtconsult 共用同一套方案模型、存取契约、定位行为与错误语义。

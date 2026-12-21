@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Rust 包发布 `0.1.3`（crates.io，标签 `rust/v0.1.3`）：新增咨询单 Domain（`Consultation` / `ConsultationStatus` / `ConsultationFeedback` / `FeedbackResult` 与状态流转纯函数）、`ConsultationRepository` Port 与 `ConsultationFilter`、`HttpConsultationRepository`（ETag / If-Match），`cli` feature 新增 `ConsultationCommand` 与 `execute_consultation`，供 `qtcloud-consult` CLI 查看团队成员的咨询并回答。
 - Rust 包发布 `0.1.2`（crates.io，标签 `rust/v0.1.2`）：新增 `http` feature，`HttpSolutionRepository` 从 qtcloud-consult 的 CLI 库下沉进标准库，两个 CLI 改由该 feature 取 HTTP 仓储，qtconsult 不再直接依赖 qtcloud-consult-cli。
 
 ## [v0.1.0] - 2026-12-14

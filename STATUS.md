@@ -11,7 +11,7 @@
 
 | scope | 语言 | 版本 | 发布 | 现状 |
 |:--|:--|:--|:--|:--|
-| `packages/rust` | Rust | `0.1.1` | crates.io（`rust/v0.1.1`） | Domain + Application + `serde` / `cli` feature，稳定 |
+| `packages/rust` | Rust | `0.1.3` | crates.io（`rust/v0.1.3`） | Domain（Solution + Consultation）+ Application + `serde` / `cli` / `http` feature，稳定 |
 | `packages/go` | Go | `0.1.1` | Go 模块（`go/v0.1.1`，别名 `packages/go/v0.1.1`） | Domain + Application，稳定 |
 | `packages/typescript` | TypeScript | `0.1.0` | npm（`typescript/v0.1.0`） | Domain + Application，稳定 |
 | `packages/dart` | Dart | `0.1.0` | pub.dev（`dart/v0.1.0`） | Domain + Application + 只读查询 Port，稳定 |
