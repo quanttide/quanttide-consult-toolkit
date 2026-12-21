@@ -6,10 +6,15 @@
 //! [`SolutionRepository`]: crate::SolutionRepository
 
 mod command;
+mod consultation;
 mod execute;
 mod input;
 mod render;
 
-pub use command::SolutionCommand;
+pub use command::{ConsultationCommand, SolutionCommand};
+pub use consultation::execute_consultation;
 pub use execute::execute;
-pub use render::{render_list, render_receipt, render_solution};
+pub use render::{
+    render_consultation, render_consultation_list, render_consultation_receipt, render_list,
+    render_receipt, render_solution,
+};

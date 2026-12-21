@@ -12,7 +12,13 @@ pub mod cli;
 #[cfg(feature = "http")]
 pub mod http;
 
-pub use application::{ApplicationError, RepositoryError, SolutionRepository, Target, resolve};
+pub use application::{
+    ApplicationError, ConsultationFilter, ConsultationRepository, RepositoryError,
+    SolutionRepository, Target, resolve,
+};
+pub use domain::consultation::{
+    Consultation, ConsultationFeedback, ConsultationStatus, FeedbackResult,
+};
 pub use domain::criteria::criteria;
 pub use domain::solution::Solution;
 pub use domain::validate::ValidationError;

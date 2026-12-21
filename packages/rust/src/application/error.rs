@@ -13,6 +13,11 @@ pub enum ApplicationError {
         /// 定位用的目标：id 或 name。
         target: String,
     },
+    /// 定位不到咨询单。
+    ConsultationNotFound {
+        /// 定位用的咨询单 id。
+        target: String,
+    },
     /// 名称撞了多条。
     Ambiguous { name: String, count: usize },
     /// 仓储错误透传。
@@ -25,6 +30,9 @@ impl From<RepositoryError> for ApplicationError {
     fn from(error: RepositoryError) -> Self {
         match error {
             RepositoryError::NotFound { id } => Self::NotFound { target: id },
+            RepositoryError::ConsultationNotFound { id } => {
+                Self::ConsultationNotFound { target: id }
+            }
             error => Self::Repository(error),
         }
     }
@@ -34,6 +42,7 @@ impl fmt::Display for ApplicationError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::NotFound { target } => write!(f, "没有方案：{target}"),
+            Self::ConsultationNotFound { target } => write!(f, "没有咨询：{target}"),
             Self::Ambiguous { name, count } => {
                 write!(f, "name「{name}」对上 {count} 条方案，改用 id")
             }

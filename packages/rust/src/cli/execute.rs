@@ -13,6 +13,7 @@ use crate::domain::{Solution, ValidationError};
 pub(crate) enum CliError {
     Application(ApplicationError),
     Input { path: String, reason: String },
+    ConsultationInput { path: String, reason: String },
 }
 
 impl fmt::Display for CliError {
@@ -20,6 +21,9 @@ impl fmt::Display for CliError {
         match self {
             Self::Application(error) => write!(f, "{error}"),
             Self::Input { path, reason } => write!(f, "读方案文件失败：{path}：{reason}"),
+            Self::ConsultationInput { path, reason } => {
+                write!(f, "读咨询文件失败：{path}：{reason}")
+            }
         }
     }
 }

@@ -12,6 +12,11 @@ pub enum RepositoryError {
         /// 找不到的方案 id。
         id: String,
     },
+    /// 找不到的咨询单 id。
+    ConsultationNotFound {
+        /// 找不到的咨询单 id。
+        id: String,
+    },
     /// 仓储端拒绝了一次已通过本地校验的操作；`status` 是可选的底层诊断信息，
     /// SDK 不解读状态码、不依赖 HTTP。
     Rejected {
@@ -26,6 +31,7 @@ impl fmt::Display for RepositoryError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::NotFound { id } => write!(f, "没有方案：{id}"),
+            Self::ConsultationNotFound { id } => write!(f, "没有咨询：{id}"),
             Self::Rejected {
                 status: Some(status),
                 message,

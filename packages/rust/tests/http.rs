@@ -11,8 +11,11 @@ use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
-use quanttide_consult::http::HttpSolutionRepository;
-use quanttide_consult::{RepositoryError, Solution, SolutionRepository};
+use quanttide_consult::http::{HttpConsultationRepository, HttpSolutionRepository};
+use quanttide_consult::{
+    Consultation, ConsultationFilter, ConsultationRepository, ConsultationStatus, RepositoryError,
+    Solution, SolutionRepository,
+};
 
 const ID: &str = "6f1c2a9e-3b4d-4c8a-9e2f-7a5b1d3c6e8f";
 const TOKEN: &str = "qtpat_test";
@@ -305,4 +308,205 @@ fn unreadable_body_maps_to_unavailable() {
     let error = repo.list(None).unwrap_err();
 
     assert!(matches!(error, RepositoryError::Unavailable { .. }));
+}
+
+fn consultation() -> Consultation {
+    Consultation::new(ID, "怎么上线？", "一条命令上线")
+}
+
+fn consultation_json() -> String {
+    serde_json::to_string(&consultation()).unwrap()
+}
+
+/// 顺序应答的最小 HTTP 桩：每条原始响应配一条请求记录，用于断言 ETag 与 If-Match。
+struct RawServer {
+    addr: SocketAddr,
+    requests: Arc<Mutex<Vec<RecordedRequest>>>,
+    stop: Arc<AtomicBool>,
+    handle: Option<JoinHandle<()>>,
+}
+
+impl RawServer {
+    fn start(responses: Vec<String>) -> Self {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let requests = Arc::new(Mutex::new(Vec::new()));
+        let stop = Arc::new(AtomicBool::new(false));
+        let requests_for_thread = Arc::clone(&requests);
+        let stop_for_thread = Arc::clone(&stop);
+        let handle = thread::spawn(move || {
+            let mut responses = responses.into_iter();
+            while !stop_for_thread.load(Ordering::Relaxed) {
+                match listener.accept() {
+                    Ok((mut stream, _)) => {
+                        let Some(request) = read_request(&mut stream) else {
+                            continue;
+                        };
+                        requests_for_thread.lock().unwrap().push(request);
+                        let Some(response) = responses.next() else {
+                            break;
+                        };
+                        let _ = stream.write_all(response.as_bytes());
+                        let _ = stream.flush();
+                    }
+                    Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {
+                        thread::sleep(Duration::from_millis(5));
+                    }
+                    Err(_) => break,
+                }
+            }
+        });
+        Self {
+            addr,
+            requests,
+            stop,
+            handle: Some(handle),
+        }
+    }
+
+    fn url(&self) -> String {
+        format!("http://{}", self.addr)
+    }
+
+    fn requests(&self) -> Vec<RecordedRequest> {
+        self.requests.lock().unwrap().clone()
+    }
+}
+
+impl Drop for RawServer {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+        let _ = TcpStream::connect(self.addr);
+        if let Some(handle) = self.handle.take() {
+            let _ = handle.join();
+        }
+    }
+}
+
+fn raw_response(status: u16, reason: &str, etag: &str, body: &str) -> String {
+    let etag_line = if etag.is_empty() {
+        String::new()
+    } else {
+        format!("ETag: {etag}\r\n")
+    };
+    format!(
+        "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\n{etag_line}Content-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    )
+}
+
+#[test]
+fn consultation_list_encodes_filters() {
+    let server = StubServer::start(|req| {
+        if req.method == "GET"
+            && req.target
+                == "/consultations?status=in_progress&solution=a%20b%26c&owner=wang%20li&urgent=true"
+        {
+            (200, "OK", format!("[{}]", consultation_json()))
+        } else {
+            (404, "Not Found", "{}".to_string())
+        }
+    });
+    let repo = HttpConsultationRepository::new(server.url(), None);
+    let filter = ConsultationFilter {
+        status: Some(ConsultationStatus::InProgress),
+        solution: Some("a b&c".to_string()),
+        owner: Some("wang li".to_string()),
+        urgent: Some(true),
+    };
+
+    let list = repo.list(&filter).unwrap();
+
+    assert_eq!(list, vec![consultation()]);
+}
+
+#[test]
+fn consultation_writes_carry_bearer_token() {
+    let server = StubServer::start(|req| match (req.method.as_str(), req.target.as_str()) {
+        ("POST", "/consultations") => (201, "Created", consultation_json()),
+        ("PUT", _) => (200, "OK", consultation_json()),
+        ("DELETE", _) => (200, "OK", r#"{"deleted":"id"}"#.to_string()),
+        _ => (404, "Not Found", "{}".to_string()),
+    });
+    let repo = HttpConsultationRepository::new(server.url(), Some(TOKEN.to_string()));
+
+    let mut input = consultation();
+    input.id = "other-id".to_string();
+    repo.create(&input).unwrap();
+    repo.update(ID, &input).unwrap();
+    repo.delete(ID).unwrap();
+
+    for request in server.requests() {
+        assert_eq!(
+            request.headers.get("authorization").map(String::as_str),
+            Some(format!("Bearer {TOKEN}").as_str())
+        );
+    }
+}
+
+#[test]
+fn consultation_get_remembers_etag_and_update_sends_if_match() {
+    let body = consultation_json();
+    let server = RawServer::start(vec![
+        raw_response(200, "OK", "\"v1\"", &body),
+        raw_response(200, "OK", "\"v2\"", &body),
+    ]);
+    let repo = HttpConsultationRepository::new(server.url(), Some(TOKEN.to_string()));
+
+    let fetched = repo.get(ID).unwrap().unwrap();
+    assert_eq!(fetched, consultation());
+
+    let mut input = fetched.clone();
+    input.question = "换过的问题".to_string();
+    repo.update(ID, &input).unwrap();
+
+    let requests = server.requests();
+    let put = requests
+        .iter()
+        .find(|request| request.method == "PUT")
+        .expect("应当发出 PUT");
+    assert_eq!(put.target, format!("/consultations/{ID}"));
+    assert_eq!(
+        put.headers.get("if-match").map(String::as_str),
+        Some("\"v1\"")
+    );
+    assert_eq!(
+        put.headers.get("authorization").map(String::as_str),
+        Some(format!("Bearer {TOKEN}").as_str())
+    );
+}
+
+#[test]
+fn consultation_conflict_maps_to_rejected_with_status() {
+    let server = RawServer::start(vec![raw_response(
+        412,
+        "Precondition Failed",
+        "",
+        r#"{"error":"precondition_failed"}"#,
+    )]);
+    let repo = HttpConsultationRepository::new(server.url(), Some(TOKEN.to_string()));
+
+    let error = repo.update(ID, &consultation()).unwrap_err();
+
+    match error {
+        RepositoryError::Rejected { status, .. } => assert_eq!(status, Some(412)),
+        other => panic!("应当映射成 Rejected，got {other:?}"),
+    }
+    let request = server.requests().into_iter().next().unwrap();
+    assert!(!request.headers.contains_key("if-match"));
+}
+
+#[test]
+fn consultation_missing_maps_to_consultation_not_found() {
+    let server = StubServer::start(|_| (404, "Not Found", "{}".to_string()));
+    let repo = HttpConsultationRepository::new(server.url(), Some(TOKEN.to_string()));
+
+    assert_eq!(repo.get("missing").unwrap(), None);
+    assert_eq!(
+        repo.delete("missing").unwrap_err(),
+        RepositoryError::ConsultationNotFound {
+            id: "missing".to_string()
+        }
+    );
 }

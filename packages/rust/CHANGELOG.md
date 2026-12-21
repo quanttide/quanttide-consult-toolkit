@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.3] - 2026-12-21
+
+- 新增咨询单领域模型：`Consultation`、`ConsultationStatus`（四态 `pending` / `in_progress` / `verifying` / `resolved`）、`ConsultationFeedback`（含 `author`）与 `FeedbackResult`；`validate` / `validate_for_create` 与 `Solution` 同形（`question` / `hope` 必填、`id` 为 UUID）。
+- 新增状态流转纯函数：`reply_directly`、`adopt`、`set_step`、`submit_delivery`、`submit_feedback`，与 studio 咨询试点的四态流转一致。
+- 新增 `ConsultationRepository` Port 与 `ConsultationFilter`（`status` / `solution` / `owner` / `urgent`），`RepositoryError` 加 `ConsultationNotFound`，`ApplicationError` 加同名变体。
+- 新增 `HttpConsultationRepository`（`http` feature）：`/consultations` 五动词，读公开、写带 Bearer；记住 ETag 并在 `update` 自动带 `If-Match`，412 映射 `Rejected`。
+- 新增 `cli` 的 `ConsultationCommand` 与 `execute_consultation`：`list` / `get` / `create` / `reply` / `adopt` / `check` / `deliver` / `feedback` / `delete`，供 CLI 查看团队成员的咨询并回答。
+
 ## [0.1.2] - 2026-12-15
 
 - 新增 `http` feature：`HttpSolutionRepository` 从 qtcloud-consult 的 CLI 库下沉进标准库，实现 `SolutionRepository` 五动词的 HTTP 仓储（基址 + 写令牌；读公开、写带 Bearer；4xx/5xx 映射 `Rejected`，传输与解析失败映射 `Unavailable`，`get` 的 404 映射 `Ok(None)`）。provider 默认地址与基址属于应用，不进标准库。
