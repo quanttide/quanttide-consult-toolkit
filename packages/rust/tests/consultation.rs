@@ -140,7 +140,7 @@ fn execute(
     consultations: &MemoryConsultations,
     solutions: &MemorySolutions,
 ) {
-    execute_consultation(command, consultations, solutions, SOURCE);
+    let _ = execute_consultation(command, consultations, solutions, SOURCE);
 }
 
 #[test]
